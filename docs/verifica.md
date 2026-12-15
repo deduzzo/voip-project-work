@@ -1,31 +1,58 @@
-# Verifica dei risultati
+# Come verificare i risultati del registro
 
-I test in [registro.test.js](../test/registro.test.js) usano il modulo di test incluso in Node.js. Si possono eseguire localmente senza account e senza dipendenze aggiuntive.
+Il registro contiene dodici collaudi e otto verifiche al rinnovo. Poiché ogni riga corrisponde a un apparecchio, nella tabella devono comparire **12 telefoni**, anche se le osservazioni sono 20.
+
+Puoi ripetere il confronto nel browser oppure eseguire i test da terminale. Le due verifiche coprono aspetti diversi dell’applicazione.
+
+## Verifica nel browser
+
+Apri `index.html` dalla cartella estratta. Lascia selezionati «Tutti i modelli» e «Tutti gli esiti».
+
+| Passaggio | Risultato atteso |
+| --- | --- |
+| Seleziona T-02. | Al collaudo il profilo è P-02. Al primo rinnovo è P-01. Le due prove di servizio sono riuscite e la scheda indica «Difforme». |
+| Seleziona T-04. | Il profilo è P-01 in entrambe le fasi. Al rinnovo la prova di servizio fallisce e la scheda indica «Da rivedere». |
+| Seleziona Linea C nel filtro Modello. | Restano quattro telefoni, tutti «In attesa». Per nessuno è registrato il secondo controllo. |
+| Premi **Esporta JSON**. | Il file `riepilogo-voip.json` riporta il modello selezionato, `totale` pari a 4, `in_attesa` pari a 4 e `rinnovati` pari a 0. |
+| Lascia selezionata Linea C e scegli Confermato nel filtro Esito. | La tabella è vuota. Nessun telefono di questo modello ha una seconda osservazione. |
+| Premi **Azzera filtri**. | Tornano visibili tutti e dodici i telefoni. |
+
+## Risultati per modello
+
+Questi valori si possono ricavare dalle [schede di esempio](../esempio.js) e confrontare con il [report di riferimento](report-esempio.json).
+
+| Modello | Telefoni | Rinnovi registrati | Confermati | Difformi | In attesa | Da rivedere |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Linea A | 4 | 4 | 2 | 1 | 0 | 1 |
+| Linea B | 4 | 4 | 3 | 1 | 0 | 0 |
+| Linea C | 4 | 0 | 0 | 0 | 4 | 0 |
+| **Totale** | **12** | **8** | **5** | **2** | **4** | **1** |
+
+Il numero di rinnovi registrati indica quanti telefoni hanno una seconda osservazione. Per controllare il totale dei telefoni, somma soltanto le ultime quattro colonne.
+
+## Test automatici e report da terminale
+
+Usa Node.js 22 o successivo. Apri un terminale nella cartella che contiene `index.html` ed esegui i due comandi. Tutte le librerie necessarie sono incluse in Node.js.
 
 ```sh
 node --test test/registro.test.js
 node report.js
 ```
 
-## Casi da controllare
+Il primo comando esegue [15 test automatici](../test/registro.test.js). Se tutte le verifiche riescono, nel riepilogo finale trovi 15 test superati e 0 falliti. Il secondo comando scrive nel terminale un documento JSON con i conteggi complessivi e il dettaglio per modello. L’esportazione del browser riporta invece i filtri attivi e i conteggi della selezione.
 
-| Casi | Risultato atteso |
-| --- | --- |
-| Unità di conteggio | 20 osservazioni, 12 telefoni, 8 secondi controlli. |
-| T-01 e T-02 | Il primo è confermato, il secondo è difforme anche se entrambe le prove di servizio riescono. |
-| T-04 e Linea C | Il primo richiede una revisione. Per la Linea C mancano i quattro rinnovi. |
-| Una copia di T-09 con un nuovo rinnovo positivo | I confermati passano da 5 a 6 e i rinnovi da 8 a 9. I telefoni restano 12. |
-| Esiti in conflitto | Il servizio fallito ha precedenza. Una difformità iniziale resta registrata anche dopo un rinnovo corretto. |
-| Inversione dei record | L’ordine di arrivo è irrilevante e il programma lascia l’input intatto. |
-| Scheda duplicata, fase duplicata, rinnovo isolato, valore booleano scritto come testo | Il programma respinge il dato ambiguo. |
-| Filtro vuoto e report da terminale | Conteggi nulli per la selezione vuota. Il report completo coincide con il riepilogo e contiene i tre modelli. |
+| Test | Che cosa verificano |
+| ---: | --- |
+| 5 | Conteggio iniziale e assegnazione dei quattro esiti. |
+| 3 | Effetto di un nuovo rinnovo, precedenza di una prova fallita e conservazione di una difformità iniziale. |
+| 1 | Il calcolo dà lo stesso risultato se si inverte l’ordine delle osservazioni e lascia intatti i dati di partenza. |
+| 4 | Rifiuto di un telefono duplicato, di una fase duplicata, di un rinnovo isolato e del testo `"false"` al posto del valore booleano `false`. |
+| 2 | Conteggi a zero per una selezione vuota e coerenza del report da terminale con il riepilogo. |
 
-## Riscontro nell’interfaccia
+## Un caso da seguire nel codice
 
-1. Con tutti i telefoni visibili, verifica i dati del [report atteso](report-esempio.json).
-2. Seleziona T-02 e leggi i due profili nello storico.
-3. Filtra per Linea C ed esporta il JSON. Il riepilogo deve indicare quattro telefoni, quattro in attesa e zero rinnovi.
-4. Mantieni Linea C e scegli Confermato. Nessuna scheda soddisfa i filtri.
-5. Azzera i filtri. Devono riapparire i dodici telefoni.
+Il [test sul telefono T-09](../test/registro.test.js#L41-L48) lavora su una copia dei dati. Aggiunge a una scheda in attesa un rinnovo con servizio funzionante e profilo corretto. Le conferme passano da 5 a 6, le schede in attesa da 4 a 3 e i rinnovi registrati da 8 a 9. I telefoni restano 12.
 
-Questi controlli sul browser sono distinti dai test automatici del motore di calcolo. Tutte le prove riguardano il comportamento del registro su dati sintetici.
+Il risultato mostra che il programma sa aggiornare il conteggio quando arriva una nuova osservazione su un telefono già presente. Per valutare gli effetti di una manutenzione reale servirebbero gli esiti raccolti sulle postazioni interessate.
+
+[Torna alla presentazione](../README.md) · [Leggi come funziona il registro](percorso.md) · [Consulta le regole](dati.md)

@@ -15,10 +15,10 @@
   };
 
   const spiegazioni = {
-    confermato: 'Il profilo coincide con quello atteso e il servizio funziona in entrambe le verifiche.',
-    difforme: 'Il servizio funziona, ma almeno una verifica riporta un profilo diverso da quello atteso.',
-    in_attesa: 'Il collaudo ha avuto esito positivo. Manca la verifica al primo rinnovo.',
-    da_rivedere: 'Il servizio ha dato esito negativo almeno una volta. Questo esito ha la precedenza sul confronto dei profili.'
+    confermato: 'Il telefono ha mantenuto il profilo previsto e ha superato entrambe le prove di servizio.',
+    difforme: 'Il servizio ha funzionato anche con un profilo diverso da quello atteso. Verifica se la modifica era prevista.',
+    in_attesa: 'Il telefono ha superato il collaudo. Per confermare l’esito manca il controllo al primo rinnovo del profilo.',
+    da_rivedere: 'Almeno una prova di servizio è fallita. Controlla se il telefono può effettuare e ricevere chiamate.'
   };
 
   function elemento(tag, testo) {
@@ -37,7 +37,7 @@
   function mostraRiepilogo(numeri, totaleRegistro) {
     const { totale, rinnovati } = numeri;
     perId('totale').textContent = totale;
-    perId('rinnovi').textContent = 'Rinnovo verificato su ' + rinnovati + ' di ' + totale;
+    perId('rinnovi').textContent = totale ? 'Telefoni con due verifiche · ' + rinnovati + ' su ' + totale : '';
     perId('risultati').textContent = totale + ' di ' + totaleRegistro;
     const barra = perId('barra');
     const conteggi = perId('conteggi');
@@ -69,9 +69,9 @@
       const profilo = elemento('p', 'Profilo rilevato ' + sessione.profilo);
       if (sessione.profilo !== telefono.profilo) {
         profilo.className = 'mismatch';
-        profilo.append(' · diverso da quello atteso');
+        profilo.append(' · diverso dal profilo atteso');
       }
-      const prova = elemento('p', sessione.servizio ? 'Servizio funzionante' : 'Prova di servizio fallita');
+      const prova = elemento('p', sessione.servizio ? 'Prova di servizio superata' : 'Prova di servizio fallita');
       if (!sessione.servizio) prova.className = 'failure';
       passo.append(profilo, prova);
       storico.append(passo);
@@ -79,7 +79,7 @@
     if (!telefono.sessioni.some(sessione => sessione.fase === 'rinnovo')) {
       const attesa = document.createElement('li');
       attesa.className = 'pending';
-      attesa.append(elemento('strong', 'Primo rinnovo'), elemento('p', 'Verifica non registrata'));
+      attesa.append(elemento('strong', 'Primo rinnovo'), elemento('p', 'Manca il risultato del secondo controllo'));
       storico.append(attesa);
     }
     perId('lettura').textContent = spiegazioni[telefono.stato];
@@ -138,7 +138,7 @@
         const pulsante = elemento('button', telefono.id);
         pulsante.type = 'button';
         pulsante.setAttribute('aria-controls', 'scheda');
-        pulsante.setAttribute('aria-label', 'Mostra lo storico di ' + telefono.id);
+        pulsante.setAttribute('aria-label', 'Mostra le verifiche di ' + telefono.id);
         nome.append(pulsante);
         const gruppo = elemento('td', telefono.gruppo);
         gruppo.className = 'group';

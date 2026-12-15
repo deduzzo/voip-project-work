@@ -1,7 +1,7 @@
 {
   "name": "voip-project-work",
   "version": "1.0.0",
-  "description": "Registro didattico dei collaudi VoIP su dati sintetici",
+  "description": "Confronto tra collaudo e primo rinnovo del profilo di dodici telefoni VoIP simulati.",
   "private": true,
   "type": "commonjs",
   "engines": {

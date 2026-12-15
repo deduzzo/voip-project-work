@@ -1,39 +1,49 @@
-# Dal singolo telefono al resoconto di un gruppo
+# Dal collaudo al rinnovo del profilo
 
-Nel lavoro sulla telefonia IP una difficoltà ricorrente è stata mantenere il legame fra un apparecchio e le osservazioni raccolte in momenti diversi. Il modello del telefono può rimanere invariato mentre le impostazioni cambiano. Il registro riprende questa idea e la applica a un caso didattico di manutenzione.
+La segreteria di un reparto si trasferisce in un altro ufficio e mantiene il proprio numero. Il tecnico assegna l’interno al telefono che si trova già nella nuova stanza e aggiorna il nome sul display. Poi chiama un collega e gli chiede di richiamare. Il telefono squilla, l’audio si sente in entrambe le direzioni e sul display compare il nome del reparto.
 
-## Due osservazioni, una sola scheda
+**Che cosa succederà quando il telefono riceverà di nuovo le impostazioni dal server?**
 
-Nel caso di T-02 il tecnico ha annotato il profilo atteso P-02. Alla riconsegna il telefono presenta P-02 e il servizio funziona. Al primo rinnovo riceve P-01. La chiamata di prova riesce anche questa volta. Chi consulta solo la colonna del servizio perde il cambiamento. Chi guarda soltanto l’ultimo valore del profilo perde il momento in cui è comparso.
+Se il tecnico ha aggiornato il nome solo sul telefono, al rinnovo potrebbe ricomparire quello del precedente occupante della stanza. La segreteria potrebbe continuare a ricevere chiamate regolarmente. È per questo che nella scheda ho affiancato l’esito della prova di servizio al profilo osservato prima e dopo il rinnovo.
 
-La scheda affianca il valore atteso e le due osservazioni. Il report riassume ciascun telefono una volta sola. È così che venti osservazioni diventano dodici righe.
+## Che cosa ho scelto di rappresentare
 
-## Architettura
+Per rendere leggibile il confronto ho ridotto il profilo a un codice e la prova di servizio a un esito positivo o negativo. Il codice rappresenta l’insieme delle impostazioni assegnate alla postazione. Se il codice rilevato è diverso da quello atteso, la scheda evidenzia la differenza. Per sapere quale singola impostazione sia cambiata servirebbe la configurazione completa.
+
+Ogni scheda conserva il profilo atteso e le osservazioni relative a un solo intervento. Il collaudo è sempre presente. Il controllo al rinnovo può mancare. Nella serie di esempio ci sono dodici collaudi e otto controlli successivi, per un totale di venti osservazioni distribuite su dodici schede.
+
+| Telefono | Profilo atteso | Al collaudo | Al rinnovo | Esito |
+| --- | --- | --- | --- | --- |
+| T-01 | P-01 | P-01, servizio attivo | P-01, servizio attivo | Confermato |
+| T-02 | P-02 | P-02, servizio attivo | P-01, servizio attivo | Difforme |
+| T-04 | P-01 | P-01, servizio attivo | P-01, prova fallita | Da rivedere |
+| T-09 | P-03 | P-03, servizio attivo | Dato assente | In attesa |
+
+Conservare soltanto l’ultimo valore di T-02 farebbe perdere un’informazione utile. Il telefono aveva ricevuto il profilo previsto alla riconsegna. La differenza compare nella seconda osservazione. Il registro permette quindi di circoscrivere il periodo da esaminare, mentre la causa del cambiamento resta da accertare.
+
+## Come il programma costruisce le schede
 
 ```mermaid
-flowchart LR
-  A["Esempio sintetico"] --> B["Validazione e ordinamento"]
-  B --> C["Schede per telefono"]
-  C --> D["Filtri nel browser"]
-  D --> E["Storico e stampa"]
-  D --> F["Riepilogo della selezione"]
-  C --> G["Report per modello"]
-  F --> H["JSON"]
-  G --> H
+flowchart TD
+  A["12 telefoni e 20 osservazioni sintetiche"] --> B["Controllo dei dati e ordine delle fasi"]
+  B --> C["12 schede con un esito ciascuna"]
+  C --> D["Browser"]
+  C --> E["Terminale"]
+  D --> F["Filtri, storico e stampa"]
+  D --> G["JSON della selezione"]
+  E --> H["JSON complessivo e per modello"]
 ```
 
-| Componente | Responsabilità |
-| --- | --- |
-| [esempio.js](../esempio.js) | Crea in memoria i dodici telefoni e le rispettive sessioni. |
-| [core.js](../core.js) | Controlla la struttura, ordina le fasi, assegna lo stato e calcola i conteggi. |
-| [index.html](../index.html), [style.css](../style.css), [app.js](../app.js) | Mostrano i risultati e permettono di filtrare, stampare ed esportare un riepilogo. |
-| [report.js](../report.js) | Applica lo stesso calcolo all’intera serie e a ciascun modello. |
-| [test/registro.test.js](../test/registro.test.js) | Controlla esiti, gestione dei dati incompleti e coerenza del report. |
+[esempio.js](../esempio.js) costruisce le schede in memoria. In [core.js](../core.js), la funzione `elenca` controlla gli identificativi e riordina le sessioni. La funzione `classifica` decide quale esito mostrare per ogni telefono. Infine `riepiloga` conta gli apparecchi per esito e indica quanti dispongono di una seconda verifica.
 
-L’applicazione carica file locali e calcola i risultati in memoria. Non richiede un server, un account o un collegamento a dispositivi. Le selezioni si azzerano alla riapertura. Per conservare una vista si può esportare il riepilogo o stampare la pagina.
+Il browser e il programma da terminale richiamano queste stesse funzioni. Un telefono riceve così lo stesso esito nella scheda e nel report, secondo le [regole di classificazione](dati.md).
 
-## Legame con il project work
+## Quale risultato si può conservare
 
-La console di lavoro descritta nella tesi raccoglieva le informazioni relative alle singole sessioni. Questo esempio pubblico è stato sviluppato separatamente per illustrare come interpretare il successivo rinnovo di un profilo. Le fasi e gli esiti sono ipotetici. La presenza di un record di rinnovo indica che è disponibile una seconda osservazione. Un profilo diverso richiede un approfondimento e, da solo, non identifica la causa.
+- **Stampa** include il riepilogo, l’elenco filtrato e la scheda selezionata. È utile per discutere un singolo caso insieme agli altri telefoni dello stesso modello.
+- **Esporta JSON** salva in `riepilogo-voip.json` i filtri attivi e i conteggi della selezione. Le singole schede rimangono nel browser.
+- **Il report da terminale** elabora tutti i telefoni e produce anche i totali per modello. Il [report di esempio](report-esempio.json) mostra il risultato completo.
 
-Il registro classifica l’esito di servizio di un apparecchio e la corrispondenza del profilo. Un rilievo tecnico può restare aperto anche per un apparecchio che supera entrambi i controlli.
+Il registro è consultabile offline. Le osservazioni sono già predisposte e il programma non effettua chiamate. Un esito «Confermato» riguarda il profilo e il servizio nelle due fasi considerate. Per stabilire se una specifica correzione di sicurezza sia efficace occorre una verifica dedicata.
+
+[Torna alla presentazione](../README.md) · [Esamina una scheda](dati.md) · [Ripeti le verifiche](verifica.md)

@@ -1,48 +1,45 @@
 # Registro dei collaudi VoIP
 
-**Un telefono continua a squillare. Ha conservato il profilo assegnato dopo l’intervento?**
+Il telefono sulla mia scrivania riceveva le chiamate destinate a me, ma sul display compariva ancora il nome di chi mi aveva preceduto. Volevo capire dove fosse memorizzato quel nome e chi potesse cambiarlo una volta per tutte.
 
-Questa piccola applicazione mostra perché conviene controllare sia il funzionamento del servizio sia la configurazione ricevuta al primo rinnovo. Accompagna il project work sulla telefonia VoIP e rende ripetibile un esempio del piano di monitoraggio descritto nel capitolo 8.
+Da quella domanda è nato il mio project work sulla sicurezza della telefonia aziendale su rete IP (VoIP, *Voice over IP*). In questo repository trovi il **registro dei collaudi**, un’applicazione web che mostra come verificare se un telefono conserva le impostazioni assegnate dopo un intervento. Puoi provarla offline con i dati di dodici telefoni fittizi.
 
-Tutti i dati sono **sintetici**. Il registro funziona localmente e legge un esempio incluso nel progetto. La console operativa, le sessioni reali e i dati di esercizio restano fuori da questa pubblicazione.
+[Scarica il registro in formato ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip) · [Leggi la guida al progetto](docs/percorso.md) · [Consulta i test](docs/verifica.md)
 
-![Il telefono T-02 riceve un profilo diverso al rinnovo, mentre il servizio continua a funzionare](docs/registro.png)
+## Perché controllare il telefono due volte
 
-## Prova il caso in un minuto
+In un impianto aziendale, un server può distribuire a ogni telefono un **profilo**, cioè l’insieme delle impostazioni assegnate alla postazione. Quando il telefono le riceve di nuovo, si parla di **rinnovo del profilo**. Se sul server è rimasta una vecchia configurazione, una modifica eseguita sul singolo apparecchio può andare persa. Chi usa il telefono potrebbe continuare a fare e ricevere chiamate senza accorgersene.
 
-1. [Scarica la versione 1.0.0](https://github.com/deduzzo/voip-project-work/archive/refs/tags/v1.0.0.zip), estrai la cartella e apri **index.html** nel browser. Per consultare il registro basta il browser.
-2. Scegli **T-02**. Al collaudo il profilo era P-02. Al primo rinnovo è diventato P-01, con servizio ancora funzionante.
-3. Confrontalo con **T-04**. Il profilo è corretto in entrambe le sessioni, ma la seconda prova di servizio è fallita.
-4. Filtra per **Linea C**. Tutti i telefoni del gruppo attendono la seconda osservazione. Il loro esito resta incerto.
-5. Con **Esporta JSON** ottieni i conteggi della selezione. Con **Stampa** puoi conservare anche il dettaglio del telefono scelto.
+Ho costruito il registro per confrontare due momenti della manutenzione. Al **collaudo** il tecnico verifica il servizio e annota il profilo presente sul telefono. Al **primo rinnovo** ripete le stesse verifiche. La scheda conserva entrambi gli esiti, così si può vedere che cosa è cambiato nel frattempo.
 
-## I numeri da ritrovare
+![Scheda di T-02. Il profilo passa da P-02 a P-01 mentre la prova di servizio riesce in entrambe le fasi.](docs/registro.png)
 
-| Modello | Telefoni | Rinnovo osservato | Confermati | Difformi | In attesa | Da rivedere |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Linea A | 4 | 4 | 2 | 1 | 0 | 1 |
-| Linea B | 4 | 4 | 3 | 1 | 0 | 0 |
-| Linea C | 4 | 0 | 0 | 0 | 4 | 0 |
-| **Totale** | **12** | **8** | **5** | **2** | **4** | **1** |
+## Come leggere la demo
 
-Cinque telefoni su otto con due osservazioni soddisfano entrambi i criteri. La copertura della seconda osservazione è di otto telefoni su dodici. La distinzione conta soprattutto per la Linea C, che manca interamente dal secondo controllo.
+Estrai lo ZIP e apri `index.html` nel browser. Tutte le osservazioni sono già incluse nell’esempio. Il registro elabora i dati sul tuo computer, senza collegarsi a telefoni o centrali.
 
-## Riproduci i risultati
+1. **Seleziona T-02.** Al collaudo il profilo era P-02. Al rinnovo è diventato P-01. Entrambe le prove di servizio sono riuscite. Prima di correggere il profilo, vorrei sapere se qualcuno ha autorizzato un cambio di assegnazione.
+2. **Passa a T-04.** Il profilo è rimasto quello previsto, ma la seconda prova di servizio è fallita. Qui la priorità è capire se la postazione riesca ancora a ricevere chiamate.
+3. **Scegli Linea C nel filtro Modello.** Tutti e quattro i telefoni hanno superato il collaudo. Per nessuno dei quattro è disponibile il controllo successivo.
 
-Per eseguire i test e generare il report da terminale, usa Node.js 22 o successivo dalla cartella estratta. Il progetto usa le sole librerie incluse in Node.js.
+Nell’intero registro **8 telefoni su 12** sono stati controllati due volte. Di questi, **5** hanno mantenuto il profilo previsto e superato entrambe le prove di servizio. Se dovessi scegliere da dove riprendere i controlli, partirei dalla Linea C. È l’unico modello per cui manca del tutto il riscontro dopo il rinnovo.
 
-```sh
-node --test test/registro.test.js
-node report.js
-```
+## Il rapporto con la tesi
 
-Confronta l’output con il [report atteso](docs/report-esempio.json). La versione da terminale elabora l’intera serie e mostra anche il dettaglio per modello. L’esportazione del browser tiene conto dei filtri attivi.
+Ho realizzato il registro per la tesi *Sicurezza delle Infrastrutture IT e IoT - Vulnerabilità e strategie di difesa nel campo della telefonia VoIP*, preparata nell’ambito del Master di II livello in *Cybersecurity and Critical Infrastructure Protection* dell’Università di Genova.
 
-## Come è stato costruito
+Ho studiato che cosa può accadere ai servizi aziendali se un telefono viene compromesso e come la rete e la centrale possano limitarne le conseguenze. Una parte del lavoro riguarda la manutenzione degli apparecchi mentre gli uffici e i reparti continuano a ricevere chiamate.
 
-- [Percorso dal problema al risultato](docs/percorso.md) · scopo, architettura e limiti del caso didattico.
-- [Dati e regole](docs/dati.md) · formato di una scheda e criterio di classificazione.
-- [Verifica dei risultati](docs/verifica.md) · casi di prova e lettura dei conteggi.
-- [Dati di esempio](esempio.js) · [Elaborazione](core.js) · [Interfaccia](app.js) · [Test](test/registro.test.js).
+Per documentare le prove ho sviluppato una console che mi permetteva di risalire da ogni risultato al telefono e alla sessione in cui l’avevo ottenuto. Ho ripreso questa idea nel registro pubblico, sviluppato separatamente per illustrare il piano di monitoraggio del capitolo 8.
 
-La versione 1.0.0 è il riferimento dell’allegato tecnico alla tesi. I test valutano il software dimostrativo. Le decisioni sul servizio, la verifica delle correzioni e l’eventuale chiusura dei rilievi richiedono riscontri propri.
+I dati della demo sono **interamente sintetici**. La console operativa, le configurazioni e i risultati delle sessioni reali restano riservati. L’allegato B della tesi fa riferimento alla [versione 1.0.0](https://github.com/deduzzo/voip-project-work/tree/v1.0.0).
+
+## Documentazione e sorgenti
+
+| Per approfondire | Dove leggere |
+| --- | --- |
+| Perché registrare due osservazioni per telefono e come funziona l’applicazione | [Dal collaudo al rinnovo](docs/percorso.md) |
+| Che cosa significano i quattro esiti e come si contano i telefoni | [Dati e regole di classificazione](docs/dati.md) |
+| Come ripetere i 15 test e confrontare il report con i risultati attesi | [Guida alla verifica](docs/verifica.md) |
+
+L’[interfaccia web](app.js) e il [report da terminale](report.js) usano lo stesso [modulo di calcolo](core.js) e gli stessi [dati di esempio](esempio.js).

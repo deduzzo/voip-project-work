@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Esempio didattico di confronto tra il collaudo di telefoni VoIP e il primo rinnovo del profilo. Tutti i dati sono sintetici.">
+  <meta name="description" content="Consulta le schede di dodici telefoni VoIP simulati. Confronta il profilo e il servizio al collaudo e al primo rinnovo della configurazione.">
   <title>Registro dei collaudi VoIP</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -28,7 +28,7 @@
     <div class="heading">
       <div>
         <h1>Registro dei collaudi VoIP</h1>
-        <p>Confronto fra il collaudo e il primo rinnovo del profilo.</p>
+        <p>Seleziona un telefono per confrontare il collaudo con il primo rinnovo del profilo.</p>
       </div>
       <div class="actions">
         <button type="button" id="stampa">
@@ -41,12 +41,12 @@
         </button>
       </div>
     </div>
-    <noscript>Per consultare il registro occorre attivare JavaScript.</noscript>
-    <p id="errore" role="alert" hidden>Impossibile aprire il registro. Verifica che i file dell’esempio siano presenti nella stessa cartella.</p>
+    <noscript>Attiva JavaScript nel browser per visualizzare le schede dei telefoni.</noscript>
+    <p id="errore" role="alert" hidden>Non è stato possibile leggere i dati. Estrai l’intero archivio ZIP e riapri index.html dalla cartella estratta.</p>
     <div id="app" hidden>
       <section class="summary" aria-label="Riepilogo dei telefoni visibili">
         <div class="totals">
-          <div>Telefoni nel filtro <strong id="totale"></strong></div>
+          <div>Telefoni visualizzati <strong id="totale"></strong></div>
           <div id="rinnovi"></div>
         </div>
         <div id="barra" aria-hidden="true"></div>
@@ -69,7 +69,7 @@
           </div>
           <p id="filtri-stampa"></p>
           <table>
-            <caption class="sr-only">Seleziona un telefono per consultare lo storico.</caption>
+            <caption class="sr-only">Seleziona un telefono per leggere i risultati delle due verifiche.</caption>
             <thead>
               <tr>
                 <th scope="col">Telefono</th>
@@ -80,7 +80,7 @@
             </thead>
             <tbody id="righe"></tbody>
           </table>
-          <p id="vuoto" hidden>Nessun telefono corrisponde ai filtri. Prova a cambiare modello o esito.</p>
+          <p id="vuoto" hidden>Nessun telefono corrisponde ai filtri scelti. Azzera i filtri per rivedere tutte le schede.</p>
         </section>
         <section id="scheda" class="panel" tabindex="-1" aria-labelledby="telefono">
           <div class="panel-header">
@@ -92,16 +92,16 @@
             <dt>Profilo atteso</dt>
             <dd id="atteso"></dd>
           </dl>
-          <h3>Storico delle verifiche</h3>
+          <h3>Esito delle verifiche</h3>
           <ol id="storico"></ol>
           <p id="lettura"></p>
-          <button type="button" id="torna">Torna al telefono selezionato</button>
+          <button type="button" id="torna">Torna all’elenco dei telefoni</button>
         </section>
       </div>
       <p class="sr-only" id="annuncio" role="status"></p>
       <footer>
-        <p>Registro dimostrativo con dati di fantasia. Tutte le elaborazioni avvengono nel browser.</p>
-        <p>Il file JSON contiene i filtri attivi e i conteggi della selezione.</p>
+        <p>Questa demo usa dati di fantasia e funziona offline. Nessun telefono è collegato.</p>
+        <p>Il file JSON contiene i filtri attivi e il riepilogo dei telefoni visualizzati.</p>
       </footer>
     </div>
   </main>
