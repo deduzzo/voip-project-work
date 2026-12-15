@@ -1,14 +1,13 @@
 {
   "name": "voip-project-work",
-  "version": "1.1.0",
-  "description": "Console VoIP simulata e registro dei collaudi di dodici telefoni fittizi.",
+  "version": "2.0.0",
+  "description": "Simulazione della console VoIP con inventario, display, audio e terminale didattico.",
   "private": true,
   "type": "commonjs",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/registro.test.js test/console.test.js",
-    "report": "node report.js"
+    "test": "node --test test/console.test.js"
   }
 }

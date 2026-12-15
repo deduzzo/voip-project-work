@@ -3,110 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Consulta le schede di dodici telefoni VoIP simulati. Confronta il profilo e il servizio al collaudo e al primo rinnovo della configurazione.">
-  <title>Registro dei collaudi VoIP</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=1.1.0">
-  <script defer src="esempio.js"></script>
-  <script defer src="core.js"></script>
-  <script defer src="app.js?v=1.1.0"></script>
+  <title>Console VoIP · Project work</title>
+  <meta name="description" content="Simulazione della console VoIP sviluppata per il project work.">
+  <link rel="canonical" href="https://deduzzo.github.io/voip-project-work/console/">
+  <meta http-equiv="refresh" content="0;url=console/index.html">
 </head>
 <body>
-  <a class="skip" href="#registro">Vai ai telefoni</a>
-  <header>
-    <div class="wrap">
-      <div class="brand">
-        <svg width="32" height="22" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
-          <path d="M2 9v4 M9 5v12 M16 2v18 M23 7v8 M30 10v2"/>
-        </svg>
-        Project work <span aria-hidden="true">/</span> Telefonia IP
-      </div>
-      <div class="strumenti">
-        <a id="console" href="console/index.html">Apri console VoIP ↗</a>
-        <strong>Dati sintetici</strong>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="heading">
-      <div>
-        <h1>Registro dei collaudi VoIP</h1>
-        <p>Seleziona un telefono per confrontare il collaudo con il primo rinnovo del profilo.</p>
-      </div>
-      <div class="actions">
-        <button type="button" id="stampa">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>
-          Stampa
-        </button>
-        <button type="button" id="esporta" class="primary" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>
-          Esporta JSON
-        </button>
-      </div>
-    </div>
-    <noscript>Attiva JavaScript nel browser per visualizzare le schede dei telefoni.</noscript>
-    <p id="errore" role="alert" hidden>Non è stato possibile leggere i dati. Estrai l’intero archivio ZIP e riapri index.html dalla cartella estratta.</p>
-    <div id="app" hidden>
-      <section class="summary" aria-label="Riepilogo dei telefoni visibili">
-        <div class="totals">
-          <div>Telefoni visualizzati <strong id="totale"></strong></div>
-          <div id="rinnovi"></div>
-        </div>
-        <div id="barra" aria-hidden="true"></div>
-        <dl id="conteggi"></dl>
-      </section>
-      <div class="workspace">
-        <section id="registro" class="panel" aria-labelledby="titolo-registro" tabindex="-1">
-          <div class="panel-header">
-            <h2 id="titolo-registro">Telefoni</h2>
-            <p id="risultati" role="status"></p>
-          </div>
-          <div class="filters" role="group" aria-label="Filtra i telefoni">
-            <label>Modello
-              <select id="modello"><option value="">Tutti i modelli</option></select>
-            </label>
-            <label>Esito
-              <select id="esito"><option value="">Tutti gli esiti</option></select>
-            </label>
-            <button type="button" id="ripristina">Azzera filtri</button>
-          </div>
-          <p id="filtri-stampa"></p>
-          <table>
-            <caption class="sr-only">Seleziona un telefono per leggere i risultati delle due verifiche.</caption>
-            <thead>
-              <tr>
-                <th scope="col">Telefono</th>
-                <th scope="col">Modello</th>
-                <th scope="col" class="group">Gruppo</th>
-                <th scope="col">Esito</th>
-              </tr>
-            </thead>
-            <tbody id="righe"></tbody>
-          </table>
-          <p id="vuoto" hidden>Nessun telefono corrisponde ai filtri scelti. Azzera i filtri per rivedere tutte le schede.</p>
-        </section>
-        <section id="scheda" class="panel" tabindex="-1" aria-labelledby="telefono">
-          <div class="panel-header">
-            <h2 id="telefono"></h2>
-            <span id="stato"></span>
-          </div>
-          <p id="identita"></p>
-          <dl class="target">
-            <dt>Profilo atteso</dt>
-            <dd id="atteso"></dd>
-          </dl>
-          <h3>Esito delle verifiche</h3>
-          <ol id="storico"></ol>
-          <p id="lettura"></p>
-          <button type="button" id="torna">Torna all’elenco dei telefoni</button>
-        </section>
-      </div>
-      <p class="sr-only" id="annuncio" role="status"></p>
-      <footer>
-        <p>Questa demo usa dati di fantasia e funziona offline. Nessun telefono è collegato.</p>
-        <p>Il file JSON contiene i filtri attivi e il riepilogo dei telefoni visualizzati.</p>
-      </footer>
-    </div>
-  </main>
+  <p><a href="console/index.html">Apri la console VoIP simulata</a></p>
 </body>
 </html>

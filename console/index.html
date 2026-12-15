@@ -8,22 +8,20 @@
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#0b121a">
   <title>Console VoIP · Laboratorio di telefonia IP</title>
-  <meta name="description" content="Ripercorri una sessione su dodici telefoni simulati, dal censimento al controllo del profilo dopo il collaudo.">
+  <meta name="description" content="Ripercorri una sessione con dodici telefoni simulati. Segui una chiamata sul display e confronta il numero dei pacchetti con il segnale audio.">
   <meta property="og:title" content="Console VoIP · Project work">
-  <meta property="og:description" content="Segui una chiamata, confronta le tracce audio e controlla il profilo nel registro dei collaudi.">
+  <meta property="og:description" content="Segui una chiamata, confronta tre tracce audio e consulta il diario della sessione con la console VoIP simulata.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://deduzzo.github.io/voip-project-work/docs/console.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://deduzzo.github.io/voip-project-work/console/">
   <link rel="icon" href="wave.svg">
-  <link rel="stylesheet" href="console.css">
-  <script defer src="../esempio.js"></script>
-  <script defer src="../core.js"></script>
-  <script defer src="demo.js"></script>
+  <link rel="stylesheet" href="console.css?v=2">
+  <script defer src="demo.js?v=2"></script>
   <script defer src="audio.js"></script>
   <script defer src="display.js"></script>
-  <script defer src="info.js"></script>
-  <script defer src="console.js"></script>
+  <script defer src="info.js?v=2"></script>
+  <script defer src="console.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#top">Vai alla console</a>
@@ -33,8 +31,7 @@
       <span class="badge">Simulazione</span>
       <nav aria-label="Project work">
         <button data-info="guida" class="flat"><svg class="i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q5-2 10 0 5-2 10 0V5q-6-2-10 1v14"/></svg> Guida alle prove</button>
-        <a class="button" id="registro" href="../index.html" target="_blank" rel="noopener"><svg class="i-register" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h5m-5 4h3"/></svg> Registro dei collaudi <svg class="i-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
-        <button class="info icon" data-info="registro" title="Registro dei collaudi" aria-label="Informazioni · Registro dei collaudi"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button>
+        <button id="salva" title="Scarica diario JSON"><svg class="i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg> Scarica diario</button>
       </nav>
     </div>
   </header>
@@ -103,16 +100,12 @@
             </div>
           </div>
           <div class="shortcuts" role="group" aria-label="Prova un comando">
-            <button>whoami</button><button>uname -a</button><button>cat profilo</button><button>help</button>
+            <button>whoami</button><button>uname -a</button><button>cat audio</button><button>help</button>
           </div>
         </section>
         <section class="pane log" aria-labelledby="tit-eventi">
-          <div class="head"><h2 id="tit-eventi"><svg class="i-time" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg> Diario di sessione</h2><button class="info icon" data-info="diario" title="Diario ed esportazione" aria-label="Informazioni · Diario ed esportazione"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><button class="right icon" id="salva" title="Scarica diario JSON" aria-label="Scarica diario JSON"><svg class="i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg></button></div>
+          <div class="head"><h2 id="tit-eventi"><svg class="i-time" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg> Diario di sessione</h2><button class="info icon" data-info="diario" title="Diario ed esportazione" aria-label="Informazioni · Diario ed esportazione"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right mono" id="conteggio" title="Eventi nel diario"></span></div>
           <ol id="eventi" tabindex="0" aria-label="Attività più recenti"></ol>
-          <div class="handoff">
-            <p id="esito"></p>
-            <a id="scheda" href="../index.html" target="_blank" rel="noopener"></a>
-          </div>
         </section>
       </div>
     </div>

@@ -2,8 +2,8 @@
 
 (() => {
   const $ = id => document.getElementById(id);
-  const telefoni = Demo.inventario(Registro.elenca(Esempio));
-  let corrente = Demo.seleziona(telefoni, new URLSearchParams(location.search).get('telefono'));
+  const telefoni = Demo.inventario();
+  let corrente = Demo.seleziona(telefoni, 'T-02');
   const riduci = matchMedia('(prefers-reduced-motion: reduce)');
   const eventi = [];
   const ora = new Intl.DateTimeFormat('it-IT', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -24,6 +24,7 @@
       eventi.shift();
       $('eventi').lastChild.remove();
     }
+    $('conteggio').textContent = eventi.length;
     $('eventi').scrollTop = 0;
   }
   $('salva').onclick = () => {
@@ -58,7 +59,7 @@
     if (cronologia.at(-1) !== riga) cronologia.push(riga);
     if (cronologia.length > 50) cronologia.shift();
     indice = cronologia.length;
-    const esito = Demo.risposta(riga, corrente);
+    const esito = Demo.risposta(riga, corrente, prova);
     const righe = $('righe');
     if (esito === null) righe.replaceChildren();
     else {
@@ -67,7 +68,7 @@
       righe.scrollTop = righe.scrollHeight;
     }
     $('comando').value = '';
-    annota(riga === 'cat profilo' ? 'Confronto dei profili nella shell' : 'Interazione con la shell simulata');
+    annota('Interazione con la shell simulata');
   }
   $('comando').onkeydown = e => {
     if (e.key === 'Enter') esegui(e.target.value);
@@ -82,7 +83,7 @@
     b.onclick = () => esegui(b.textContent);
   }
 
-  // La chiamata è una sequenza di stati disegnati, indipendente dal registro.
+  // La chiamata è una sequenza di stati disegnati nel browser.
   let fase = 'idle', inizio = 0, muto = false, suoneria, timerVideo;
   const stati = {idle:'A riposo', ringing:'In arrivo', active:'In chiamata', ended:'Conclusa'};
   function disegna() {
@@ -162,6 +163,7 @@
   grande.onclick = e => { if (e.target === grande) grande.close(); };
 
   let traccia, player, frame, avvisoSquillo = false;
+  const prova = {};
   const onda = $('onda'), ctx = onda.getContext('2d');
   const W = onda.width, H = onda.height;
   const base = document.createElement('canvas');
@@ -189,6 +191,8 @@
   }
   function mostraAudio(t) {
     const {persi, ricevuti, picco} = Demo.misura(traccia, t);
+    prova.persi = persi;
+    prova.ricevuti = ricevuti;
     $('ricevuti').textContent = ricevuti;
     $('persi').textContent = persi;
     $('picco').textContent = (picco ? Math.round(20 * Math.log10(picco)) : '−∞') + ' dBFS';
@@ -212,6 +216,8 @@
     avvisoSquillo = false;
     fermaAudio();
     const modo = $('scenario').value;
+    prova.scenario = $('scenario').selectedOptions[0].textContent;
+    prova.stato = 'da avviare';
     traccia = DemoAudio.signal(modo);
     forma();
     mostraAudio(0);
@@ -225,6 +231,8 @@
     if (!player) return;
     cancelAnimationFrame(frame);
     player.stop();
+    mostraAudio(player.elapsed());
+    prova.stato = 'interrotta';
     player = null;
     pulsanteAudio(false);
     $('lettura').textContent = 'Prova interrotta. Premi Riproduci per ricominciare.';
@@ -239,7 +247,8 @@
       return;
     }
     const modo = $('scenario').value;
-    const nome = $('scenario').selectedOptions[0].textContent;
+    const nome = prova.scenario;
+    prova.stato = 'in corso';
     annota('Avvio audio · ' + nome);
     $('lettura').textContent = suggerimenti[modo];
     pulsanteAudio(true);
@@ -248,9 +257,11 @@
       cancelAnimationFrame(frame);
       pulsanteAudio(false);
       if (errore) {
+        prova.stato = 'non disponibile';
         $('lettura').textContent = 'Audio non disponibile. Controlla le impostazioni del browser.';
         return annota('Riproduzione non disponibile');
       }
+      prova.stato = 'conclusa';
       const ricevuti = mostraAudio(8);
       $('lettura').textContent = {
         clean:'400 pacchetti ricevuti. Anche le pause fanno parte della traccia.',
@@ -277,14 +288,6 @@
     $('interno').textContent = t.interno;
     $('ip').textContent = t.indirizzo;
     $('fw').textContent = t.firmware;
-    $('scheda').href = $('registro').href = '../index.html?telefono=' + t.id;
-    $('scheda').textContent = 'Apri la scheda di ' + t.id + ' ↗';
-    $('esito').textContent = {
-      confermato:'Il profilo e il servizio sono confermati al rinnovo.',
-      da_rivedere:'Il profilo è corretto. La seconda prova di servizio è fallita.',
-      difforme:'Il servizio funziona anche dopo il cambio di profilo.',
-      in_attesa:'Per questo telefono manca la verifica al primo rinnovo.'
-    }[t.stato];
     cambia('idle');
     preparaAudio();
     nuovaShell();

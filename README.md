@@ -1,62 +1,27 @@
-# Console VoIP e registro dei collaudi
+# Console VoIP
 
-**[Apri la console simulata](https://deduzzo.github.io/voip-project-work/console/)** · **[Apri il registro dei collaudi](https://deduzzo.github.io/voip-project-work/)** · [Segui la dimostrazione di tre minuti](docs/console.md)
+**[Apri la simulazione](https://deduzzo.github.io/voip-project-work/console/)** · [Segui una prova di tre minuti](docs/console.md) · [Consulta le verifiche](docs/verifica.md)
 
-Il telefono sulla mia scrivania riceveva le chiamate destinate a me, ma sul display compariva ancora il nome di chi mi aveva preceduto. Volevo capire dove fosse memorizzato quel nome e chi potesse cambiarlo una volta per tutte.
+Il telefono sulla mia scrivania riceveva le chiamate destinate a me, ma sul display compariva ancora il nome di chi mi aveva preceduto. Cercando di capire chi potesse cambiarlo, ho cominciato a studiare come un telefono IP dialoga con la centrale e con i sistemi che lo gestiscono.
 
-Da quella domanda è nato il mio project work sulla sicurezza della telefonia aziendale su rete IP (VoIP, *Voice over IP*). Qui puoi ripercorrere una sessione di prova e vedere perché una chiamata riuscita, da sola, dice poco sulla configurazione di un telefono.
+Durante il project work ho sviluppato una console web per seguire le prove. Quando tornavo a leggere gli appunti, mi serviva sapere su quale apparecchio avevo lavorato, con quale versione del software e in quale momento della chiamata. La simulazione pubblica permette di ripercorrere questi passaggi su dodici telefoni di fantasia.
 
-## Una sessione nella console
+![Una chiamata dalla Portineria sul telefono T-02. Accanto al display si vedono la shell e il diario della sessione.](docs/console.png)
 
-[Apri la console](https://deduzzo.github.io/voip-project-work/console/) e avvia la scansione simulata. Nell’inventario trovi dodici telefoni di fantasia. Seleziona **T-02**, fai squillare l’interno 202 e rispondi alla Portineria. Sul display vedrai cambiare gli indicatori e partire il cronometro.
+## Una prova da cui cominciare
 
-![La console con l’inventario, il display di T-02, la prova audio, la shell e il diario della sessione.](docs/console.png)
+Seleziona **T-02**, fai squillare l’interno 202 e rispondi alla Portineria. Osserva il display, poi riproduci **Melodia completa** e **Silenzio digitale**. In otto secondi il contatore raggiunge 400 pacchetti in entrambi i casi. Che cosa puoi dire di una conversazione se conosci soltanto quel numero?
 
-Per la prova audio ti suggerisco di ascoltare la melodia e poi selezionare **Silenzio digitale**. Il contatore arriva a 400 in entrambi i casi. Eppure nella seconda prova ogni campione è a zero. Quando preparavo la tesi, confrontare il conteggio con la traccia mi ha aiutato a capire fin dove potevo spingermi nell’interpretazione di un risultato.
+È una delle domande che mi sono posto durante le prove audio. Per interpretare la traccia mi servivano anche i campioni del segnale e un riscontro su ciò che stava succedendo accanto al telefono. Le icone **i** spiegano come ho lavorato, quali parti della dimostrazione sono ricostruite e dove approfondirle nella tesi.
 
-Nella shell simulata scegli `cat profilo` e apri la [scheda di T-02 nel registro](https://deduzzo.github.io/voip-project-work/?telefono=T-02). Qui puoi confrontare le due verifiche già incluse nell’esempio. Le tue azioni restano separate nel **diario di sessione**, che puoi scaricare in formato JSON. Le icone **i** rimandano alle tecniche utilizzate, alle fonti e ai paragrafi della tesi.
+## Come funziona
 
-## Come provarli offline
+Il browser legge un inventario incluso nella pagina, disegna il telefono con Canvas e genera i suoni con Web Audio. La shell risponde a un insieme limitato di comandi didattici. Il diario esportabile in JSON descrive le azioni della sessione. Puoi provare tutto senza collegarti a telefoni o centrali e senza dare accesso al microfono o alla fotocamera.
 
-[Scarica il progetto in formato ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip) ed estrai la cartella. Apri `console/index.html` per la console oppure `index.html` per il registro. Le due applicazioni funzionano nel browser senza installazioni. I collegamenti esterni alle fonti richiedono Internet.
+Per una dimostrazione senza Internet, [scarica lo ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip), estrailo e apri `console/index.html`. I link alle fonti esterne richiedono una connessione. Per eseguire i [test](test/console.test.js) usa `npm test` con Node.js 22 o successivo.
 
-La scansione rilegge l’elenco incluso nella demo. Il browser disegna il telefono e sintetizza l’audio senza accedere a microfoni o telecamere. La shell interpreta solo i comandi didattici previsti e non comunica con un sistema operativo.
+## Il project work
 
-## Perché controllare il telefono due volte
+Ho realizzato questa simulazione per la tesi *Sicurezza delle Infrastrutture IT e IoT - Vulnerabilità e strategie di difesa nel campo della telefonia VoIP*, preparata nell’ambito del Master di II livello in *Cybersecurity and Critical Infrastructure Protection* dell’Università di Genova.
 
-In un impianto aziendale, un server può distribuire a ogni telefono un **profilo**, cioè l’insieme delle impostazioni assegnate alla postazione. Quando il telefono le riceve di nuovo, si parla di **rinnovo del profilo**. Se sul server è rimasta una vecchia configurazione, una modifica eseguita sul singolo apparecchio può andare persa. Chi usa il telefono potrebbe continuare a fare e ricevere chiamate senza accorgersene.
-
-Ho costruito il registro per confrontare due momenti della manutenzione. Al **collaudo** il tecnico verifica il servizio e annota il profilo presente sul telefono. Al **primo rinnovo** ripete le stesse verifiche. La scheda conserva entrambi gli esiti, così si può vedere che cosa è cambiato nel frattempo.
-
-![Scheda di T-02. Il profilo passa da P-02 a P-01 mentre la prova di servizio riesce in entrambe le fasi.](docs/registro.png)
-
-## Come leggere il registro
-
-Nel [registro](https://deduzzo.github.io/voip-project-work/) puoi passare da una scheda all’altra e confrontare tre casi.
-
-1. **Seleziona T-02.** Al collaudo il profilo era P-02. Al rinnovo è diventato P-01. Entrambe le prove di servizio sono riuscite. Prima di correggere il profilo, vorrei sapere se qualcuno ha autorizzato un cambio di assegnazione.
-2. **Passa a T-04.** Il profilo è rimasto quello previsto, ma la seconda prova di servizio è fallita. Qui la priorità è capire se la postazione riesca ancora a ricevere chiamate.
-3. **Scegli Linea C nel filtro Modello.** Tutti e quattro i telefoni hanno superato il collaudo. Per nessuno dei quattro è disponibile il controllo successivo.
-
-Nell’intero registro **8 telefoni su 12** sono stati controllati due volte. Di questi, **5** hanno mantenuto il profilo previsto e superato entrambe le prove di servizio. Se dovessi scegliere da dove riprendere i controlli, partirei dalla Linea C. È l’unico modello per cui manca del tutto il riscontro dopo il rinnovo.
-
-## Il rapporto con la tesi
-
-Ho realizzato il registro per la tesi *Sicurezza delle Infrastrutture IT e IoT - Vulnerabilità e strategie di difesa nel campo della telefonia VoIP*, preparata nell’ambito del Master di II livello in *Cybersecurity and Critical Infrastructure Protection* dell’Università di Genova.
-
-Ho studiato che cosa può accadere ai servizi aziendali se un telefono viene compromesso e come la rete e la centrale possano limitarne le conseguenze. Una parte del lavoro riguarda la manutenzione degli apparecchi mentre gli uffici e i reparti continuano a ricevere chiamate.
-
-Per documentare le prove ho sviluppato una console che mi permetteva di risalire da ogni risultato al telefono e alla sessione in cui l’avevo ottenuto. La simulazione pubblica riprende il percorso descritto nel capitolo 5. Il registro illustra il piano di monitoraggio del capitolo 8.
-
-I dati della demo sono **interamente sintetici**. La console operativa, le configurazioni e i risultati delle sessioni reali restano riservati. L’allegato B della tesi rimanda alla [versione 1.0.0](https://github.com/deduzzo/voip-project-work/tree/v1.0.0).
-
-## Documentazione e sorgenti
-
-| Per approfondire | Dove leggere |
-| --- | --- |
-| Perché registrare due osservazioni per telefono e come funziona l’applicazione | [Dal collaudo al rinnovo](docs/percorso.md) |
-| Che cosa significano i quattro esiti e come si contano i telefoni | [Dati e regole di classificazione](docs/dati.md) |
-| Come seguire la chiamata e leggere i contatori | [Guida alla console](docs/console.md) |
-| Come ripetere i 25 test e confrontare il report con i risultati attesi | [Guida alla verifica](docs/verifica.md) |
-
-L’[interfaccia web](app.js) e il [report da terminale](report.js) usano lo stesso [modulo di calcolo](core.js) e gli stessi [dati di esempio](esempio.js). La [console simulata](console/) legge lo stesso inventario. Per eseguire tutti i test usa `npm test` con Node.js 22 o successivo.
+La sezione 5.4 racconta lo sviluppo della console utilizzata nella sede. Nell’allegato B descrivo il passaggio dalle osservazioni raccolte durante il progetto alla dimostrazione pubblica. I [sorgenti qui disponibili](console/) riguardano la simulazione. La console operativa, le configurazioni e le registrazioni originali restano riservate.

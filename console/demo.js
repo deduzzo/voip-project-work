@@ -1,13 +1,18 @@
 'use strict';
 
-// Solo dati illustrativi. Il registro e la console partono dagli stessi record.
+// Inventario di fantasia. Gli indirizzi di documentazione servono solo per la visualizzazione.
 (function () {
-  function inventario(telefoni) {
-    return telefoni.map(t => {
-      const n = Number(t.id.slice(2));
-      const serie = t.modello.slice(-1);
+  function inventario() {
+    const gruppi = ['Nord', 'Sud', 'Centro'];
+    return Array.from({length: 12}, (_, indice) => {
+      const n = indice + 1;
+      const serie = 'ABC'[Math.floor(indice / 4)];
       return {
-        ...t, interno: String(200 + n), indirizzo: '192.0.2.' + (10 + n),
+        id: 'T-' + String(n).padStart(2, '0'),
+        modello: 'Linea ' + serie,
+        gruppo: gruppi[indice % gruppi.length],
+        interno: String(200 + n),
+        indirizzo: '192.0.2.' + (10 + n),
         firmware: serie + (n % 2 ? '.2.1' : '.2.3')
       };
     });
@@ -17,28 +22,25 @@
     return telefoni.find(t => t.id === id) || telefoni.find(t => t.id === 'T-02') || telefoni[0];
   }
 
-  function profilo(t) {
-    const [prima, dopo] = t.sessioni;
-    return [
-      'Atteso       ' + t.profilo,
-      'Collaudo     ' + prima.profilo + '  · servizio ' + (prima.servizio ? 'OK' : 'KO'),
-      'Rinnovo      ' + (dopo ? dopo.profilo + '  · servizio ' + (dopo.servizio ? 'OK' : 'KO') : 'in attesa')
-    ].join('\n');
-  }
-
   // Vocabolario chiuso. L'input viene confrontato per intero con stringhe fisse.
-  function risposta(input, t, ora = new Date()) {
+  function risposta(input, t, audio) {
     switch (input.trim().replace(/\s+/g, ' ')) {
-      case 'help': return 'whoami   hostname   uname -a   date\npwd   ls   cat telefono   cat profilo\nclear   help';
+      case 'help': return 'whoami   hostname   uname -a   date\npwd   ls   cat telefono   cat audio\nclear   help';
       case 'whoami': return 'studente';
       case 'hostname': return t.id.toLowerCase();
       case 'pwd': return '/home/studente';
-      case 'date': return ora.toLocaleString('it-IT');
+      case 'date': return new Date().toLocaleString('it-IT');
       case 'uname': return 'DemoOS';
       case 'uname -a': return 'DemoOS ' + t.id.toLowerCase() + ' ' + t.firmware + ' (simulazione)';
-      case 'ls': return 'telefono  profilo';
+      case 'ls': return 'telefono  audio';
       case 'cat telefono': return [t.id + ' · ' + t.modello, 'Interno ' + t.interno + ' · ' + t.gruppo, 'Firmware ' + t.firmware].join('\n');
-      case 'cat profilo': return profilo(t);
+      case 'cat audio':
+        if (!audio) return 'Prova audio da avviare';
+        return [
+          t.id + ' · ' + audio.scenario,
+          'Prova ' + audio.stato,
+          'Ricevuti ' + audio.ricevuti + ' · Persi ' + audio.persi
+        ].join('\n');
       case 'clear': return null;
       case '': return '';
       default: return 'Comando non previsto. Digita help per vedere gli esempi.';

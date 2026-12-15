@@ -4,19 +4,20 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Demo = require('../console/demo');
 const Audio = require('../console/audio');
-const anagrafica = require('../esempio');
-const {elenca} = require('../core');
 
-const telefoni = Demo.inventario(elenca(anagrafica));
+const telefoni = Demo.inventario();
 const scegli = id => Demo.seleziona(telefoni, id);
 
-test('La console conserva le 12 identità e usa solo indirizzi di documentazione', () => {
-  assert.deepEqual(telefoni.map(t => t.id), anagrafica.map(t => t.id));
+test('La console presenta 12 telefoni distinti con indirizzi di documentazione', () => {
+  assert.equal(telefoni.length, 12);
+  assert.equal(new Set(telefoni.map(t => t.id)).size, 12);
+  assert.equal(new Set(telefoni.map(t => t.indirizzo)).size, 12);
+  assert.equal(new Set(telefoni.map(t => t.modello)).size, 3);
   assert.equal(new Set(telefoni.map(t => t.interno)).size, 12);
   for (const t of telefoni) assert.match(t.indirizzo, /^192\.0\.2\.(1[1-9]|2[0-2])$/);
 });
 
-test('Il rimando a un telefono ignoto riapre il caso guidato', () => {
+test('Il telefono predefinito è T-02, anche quando manca la selezione', () => {
   assert.equal(scegli('T-08').interno, '208');
   assert.equal(scegli('assente').id, 'T-02');
   assert.equal(scegli(null).id, 'T-02');
@@ -39,11 +40,26 @@ test('La shell riconosce solo frasi complete del vocabolario', () => {
   }
 });
 
-test('La risposta rispecchia profilo difforme, servizio fallito e rinnovo assente', () => {
-  const profilo = id => Demo.risposta('cat   profilo', scegli(id));
-  assert.match(profilo('T-02'), /Collaudo +P-02.*OK\nRinnovo +P-01.*OK/);
-  assert.match(profilo('T-04'), /Rinnovo +P-01.*KO/);
-  assert.match(profilo('T-09'), /Rinnovo +in attesa/);
+test('La shell distingue gli scenari anche quando hanno lo stesso conteggio', () => {
+  const t = scegli('T-02');
+  assert.match(Demo.risposta('help', t), /cat audio/);
+  assert.match(Demo.risposta('cat audio', t), /da avviare/);
+  for (const [modo, scenario] of [['clean','Melodia completa'], ['silent','Silenzio digitale']]) {
+    const prova = { scenario, stato: 'conclusa', ...Demo.misura(Audio.signal(modo), 8) };
+    const output = Demo.risposta('cat   audio', t, prova);
+    assert.ok(output.includes(scenario));
+    assert.match(output, /Prova conclusa\nRicevuti 400 · Persi 0/);
+  }
+});
+
+test('La shell legge i contatori parziali e finali del telefono selezionato', () => {
+  const t = scegli('T-09');
+  const s = Audio.signal('gaps');
+  const prova = {scenario:'Perdita del 10%', stato:'in corso', ...Demo.misura(s, 0.8)};
+  const prima = Demo.risposta('cat audio', t, prova);
+  assert.match(prima, /T-09 · Perdita del 10%\nProva in corso\nRicevuti 30 · Persi 10/);
+  const fine = Demo.risposta('cat audio', t, {...prova, stato:'conclusa', ...Demo.misura(s, 8)});
+  assert.match(fine, /Prova conclusa\nRicevuti 360 · Persi 40/);
 });
 
 test('Le tre tracce PCM durano 8 secondi e rispettano il fondo scala', () => {
