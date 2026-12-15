@@ -1,6 +1,6 @@
 {
   "name": "voip-project-work",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Simulazione della console VoIP con inventario, display, audio e terminale didattico.",
   "private": true,
   "type": "commonjs",
@@ -8,6 +8,6 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/console.test.js"
+    "test": "node --test test/*.test.js"
   }
 }

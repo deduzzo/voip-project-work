@@ -218,7 +218,7 @@
     ended: ['Richiama', 'Rubrica', '', 'Chiudi']
   };
 
-  window.drawPhone = function (canvas, { id, model, extension, phase, elapsed, now, muted }) {
+  window.drawPhone = function (canvas, { id, model, extension, phase, elapsed, now, muted, immagine, cifre, luce }) {
     if (!scocca) scocca = disegnaScocca();
     const c = canvas.getContext('2d');
     c.save();
@@ -226,14 +226,27 @@
     c.drawImage(scocca, 0, 0);
     testo(c, id + '    /    ' + model.toUpperCase(), 340, 75, 22, 600, '#d7e0e6', 'left');
     const pulse = (1 - Math.cos(elapsed * Math.PI * 2)) / 2;
-    const lampeggio = phase === 'ringing' && pulse > 0.33;
+    const lampeggio = luce || (phase === 'ringing' && pulse > 0.33);
     spia(c, 1080, 75, 84, 9, lampeggio ? '#ff9862' : '#392c2b');
-    spia(c, 1081, 175, 7, 45, lampeggio ? '#ffd06b' : '#52edb7');
+    for (let i = 0; i < 3; i++) {
+      if (luce || (i === 0 && !immagine)) {
+        spia(c, 1081, 175 + 139 * i, 7, 45, lampeggio ? '#ffd06b' : '#52edb7');
+      }
+    }
 
     c.translate(lcd.x, lcd.y);
     c.beginPath();
     c.roundRect(0, 0, lcd.w, lcd.h, 7);
     c.clip();
+    if (immagine) {
+      c.imageSmoothingEnabled = false;
+      c.fillStyle = '#000';
+      c.fillRect(0, 0, lcd.w, lcd.h);
+      const larghezza = Math.round(lcd.h * 4 / 3);
+      c.drawImage(immagine, (lcd.w - larghezza) / 2, 0, larghezza, lcd.h);
+      c.restore();
+      return;
+    }
     fondo(c, phase === 'idle');
     riquadro(c, 0, 0, lcd.w, 65, 0, '#061e34aa');
     iconaTelefono(c, 42, 32, 0.7, '#acffdf');
@@ -241,7 +254,9 @@
     cerchio(c, 607, 33, 7, '#75f7bd');
     testo(c, 'SIP', 677, 35, 26, 600, '#dbf4ff', 'right');
 
-    if (phase === 'idle') {
+    if (cifre) {
+      testo(c, cifre, 352, 185, cifre.length > 10 ? 39 : 58, 500, '#fff');
+    } else if (phase === 'idle') {
       testo(c, due(now.getHours()) + ':' + due(now.getMinutes()), 352, 178, 113, 500, '#fff');
       const data = giorni[now.getDay()] + ' ' + now.getDate() + ' ' + mesi[now.getMonth()];
       testo(c, data, 352, 270, 34, 500, '#e0f6ff');

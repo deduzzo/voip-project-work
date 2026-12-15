@@ -4,21 +4,29 @@
 
 Il telefono sulla mia scrivania riceveva le chiamate destinate a me, ma sul display compariva ancora il nome di chi mi aveva preceduto. Cercando di capire chi potesse cambiarlo, ho cominciato a studiare come un telefono IP dialoga con la centrale e con i sistemi che lo gestiscono.
 
-Durante il project work ho sviluppato una console web per seguire le prove. Quando tornavo a leggere gli appunti, mi serviva sapere su quale apparecchio avevo lavorato, con quale versione del software e in quale momento della chiamata. La simulazione pubblica permette di ripercorrere questi passaggi su dodici telefoni di fantasia.
+La console che ho sviluppato per il project work mi permetteva di passare dall’elenco dei telefoni alla scheda di un singolo apparecchio. In questa versione pubblica ho ripreso la struttura della pagina, i comandi e l’aspetto del pannello originale. Al posto dei dati della sede ci sono le cinque schede di esempio che ho usato per illustrare l’inventario nella tesi.
 
-![Una chiamata dalla Portineria sul telefono T-02. Accanto al display si vedono la shell e il diario della sessione.](docs/console.png)
+![Mappatura dei cinque telefoni, DEMO 03 selezionato e prova audio con il 10% di perdita.](docs/console.png)
 
-## Una prova da cui cominciare
+## Che cosa vedeva chi era davanti al telefono?
 
-Seleziona **T-02**, fai squillare l’interno 202 e rispondi alla Portineria. Osserva il display, poi riproduci **Melodia completa** e **Silenzio digitale**. In otto secondi il contatore raggiunge 400 pacchetti in entrambi i casi. Che cosa puoi dire di una conversazione se conosci soltanto quel numero?
+Nella [console](https://deduzzo.github.io/voip-project-work/console/) lascia selezionato **DEMO 03**, abbassa il volume e premi **🎬 Show**. Partirà la stessa traccia di *Für Elise* che ho usato nella dimostrazione. Guarda il display del 6867i e confrontalo con l’anteprima verticale. Sul telefono comparivano due teschi affiancati. La fotografia nel capitolo 4 della tesi mostra proprio questa differenza.
 
-È una delle domande che mi sono posto durante le prove audio. Per interpretare la traccia mi servivano anche i campioni del segnale e un riscontro su ciò che stava succedendo accanto al telefono. Le icone **i** spiegano come ho lavorato, quali parti della dimostrazione sono ricostruite e dove approfondirle nella tesi.
+![Il telefono virtuale mostra la grafica sdoppiata. L’anteprima verticale mostra un solo teschio.](docs/show.png)
 
-## Come funziona
+Per ricostruire le due viste ho usato lo stesso file grafico del progetto. Anche dopo la fine del brano la scritta rimane visibile. Premi **Riavvia telefono** per tornare alla schermata iniziale. Il disegno dell’apparecchio e il lampeggio delle spie sono ricostruzioni nel browser.
 
-Il browser legge un inventario incluso nella pagina, disegna il telefono con Canvas e genera i suoni con Web Audio. La shell risponde a un insieme limitato di comandi didattici. Il diario esportabile in JSON descrive le azioni della sessione. Puoi provare tutto senza collegarti a telefoni o centrali e senza dare accesso al microfono o alla fotocamera.
+## Una prova di ascolto
 
-Per una dimostrazione senza Internet, [scarica lo ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip), estrailo e apri `console/index.html`. I link alle fonti esterne richiedono una connessione. Per eseguire i [test](test/console.test.js) usa `npm test` con Node.js 22 o successivo.
+Scegli **Melodia completa** e premi **Avvia ascolto**. Ripeti la prova con **Silenzio digitale**. In otto secondi il contatore raggiunge 400 pacchetti in entrambi i casi. Che cosa puoi dire di una conversazione se conosci soltanto quel numero?
+
+Nella [guida](docs/console.md) spiego come confrontare le tracce, salvarne un estratto e ritrovare i conteggi nel terminale. Le icone **i** collegano ogni funzione al capitolo pertinente della tesi. Le voci storiche contrassegnate da **ⓘ** aprono estratti del testo e non eseguono operazioni.
+
+## Uso offline e verifiche
+
+[Scarica lo ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip), estrailo e apri `console/index.html`. La pagina contiene tutto il necessario per la prova. Solo i collegamenti alle fonti esterne richiedono Internet. L’inventario è fisso, la shell ha un vocabolario chiuso e le registrazioni provengono dal segnale sintetico. La pagina non richiede microfono o fotocamera e non si collega ad alcun telefono.
+
+Con Node.js 22 o successivo puoi eseguire `npm test` nella cartella estratta. La [scheda di verifica](docs/verifica.md) riporta i risultati attesi per le prove nel browser.
 
 ## Il project work
 

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="it" data-type="software" data-radius="sharp" data-buttons="solid">
+<html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <meta name="theme-color" content="#0b121a">
-  <title>Console VoIP · Laboratorio di telefonia IP</title>
-  <meta name="description" content="Ripercorri una sessione con dodici telefoni simulati. Segui una chiamata sul display e confronta il numero dei pacchetti con il segnale audio.">
+  <meta name="theme-color" content="#0f1216">
+  <title>Console Audit VoIP — Mitel 6865i / 6867i · Simulazione</title>
+  <meta name="description" content="Sfoglia le cinque schede della tesi e riproduci sul telefono virtuale la dimostrazione con display, LED e musica.">
   <meta property="og:title" content="Console VoIP · Project work">
   <meta property="og:description" content="Segui una chiamata, confronta tre tracce audio e consulta il diario della sessione con la console VoIP simulata.">
   <meta property="og:type" content="website">
@@ -16,105 +16,162 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://deduzzo.github.io/voip-project-work/console/">
   <link rel="icon" href="wave.svg">
-  <link rel="stylesheet" href="console.css?v=2">
-  <script defer src="demo.js?v=2"></script>
-  <script defer src="audio.js"></script>
-  <script defer src="display.js"></script>
-  <script defer src="info.js?v=2"></script>
-  <script defer src="console.js?v=2"></script>
+  <link rel="stylesheet" href="console.css?v=3">
+  <script defer src="demo.js?v=3"></script>
+  <script defer src="audio.js?v=3"></script>
+  <script defer src="wav.js?v=3"></script>
+  <script defer src="display.js?v=3"></script>
+  <script defer src="info.js?v=3"></script>
+  <script defer src="console.js?v=3"></script>
 </head>
 <body>
-  <a class="skip" href="#top">Vai alla console</a>
-  <header>
-    <div class="wrap bar">
-      <div class="brand"><img src="wave.svg" width="36" height="36" alt=""><h1>Console VoIP</h1></div>
-      <span class="badge">Simulazione</span>
-      <nav aria-label="Project work">
-        <button data-info="guida" class="flat"><svg class="i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q5-2 10 0 5-2 10 0V5q-6-2-10 1v14"/></svg> Guida alle prove</button>
-        <button id="salva" title="Scarica diario JSON"><svg class="i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg> Scarica diario</button>
-      </nav>
-    </div>
-  </header>
-  <noscript>Attiva JavaScript per provare la simulazione.</noscript>
-  <main id="top" class="wrap" tabindex="-1">
-    <div class="workspace" data-enter>
-      <section class="pane inventory" aria-labelledby="tit-inv">
-        <div class="head"><h2 id="tit-inv"><svg class="i-stack" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg> Inventario</h2><button class="info icon" data-info="inventario" title="Inventario e scansione" aria-label="Informazioni · Inventario e scansione"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span id="contati" class="right mono"></span></div>
-        <div class="scan">
-          <button id="scansiona" class="primary"><svg class="i-scan" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M2 12h20"/></svg> <span>Avvia scansione</span></button>
-          <div class="track" aria-hidden="true"><div id="avanzamento"></div></div>
-          <p role="status" id="stato-scan">12 telefoni di esempio</p>
+<header>
+  <div>
+    <h1>Console Audit VoIP — Mitel 6865i / 6867i</h1>
+    <p class="sub"><strong>Simulazione</strong> · Dati dimostrativi · Nessun collegamento a telefoni o reti della sede</p>
+  </div>
+  <button data-info="guida">Guida alle prove</button>
+</header>
+<main class="grid">
+  <div>
+    <section class="pan" id="inventario">
+      <h2>1 · Mappatura telefoni <button class="info" data-info="inventario" aria-label="Guida · Mappatura telefoni" title="Mappatura telefoni">i</button></h2>
+      <div class="controls">
+        <input type="text" aria-label="Rete di esempio" readonly value="192.0.2.0/24">
+        <button class="primary" id="btnScan">Scansiona rete</button>
+        <span id="scanState" class="sub" role="status">5 telefoni simulati</span>
+      </div>
+      <div class="meter"><div id="scanBar"></div></div>
+      <table>
+        <thead><tr><th aria-label="Selezione"></th><th>IP</th><th>Modello</th><th>Nome (display)</th><th>Interno</th><th title="Versione firmware">Fw</th></tr></thead>
+        <tbody id="telefoni"></tbody>
+      </table>
+      <p class="note">Clicca una riga per selezionare il telefono.</p>
+    </section>
+    <section class="pan" id="riepilogo">
+      <h2>2 · Stato telefoni <button class="info" data-info="stato" aria-label="Guida · Stato telefoni" title="Stato telefoni">i</button></h2>
+      <div class="kv"><span>Schede disponibili</span><b id="totale">5 / 5</b></div>
+      <div class="kv"><span>Modelli</span><b id="modelli"></b></div>
+      <div class="kv"><span>Telefono selezionato</span><b id="selezione"></b></div>
+      <div class="controls export">
+        <button id="pdf">⬇ Report PDF</button>
+        <button id="md">⬇ Markdown</button>
+        <button id="json">⬇ Dati JSON</button>
+      </div>
+      <p class="note">I report contengono le cinque schede di esempio. Per il PDF scegli «Salva come PDF» nella finestra di stampa.</p>
+    </section>
+    <section class="pan">
+      <h2>3 · Log eventi <button class="info" data-info="diario" aria-label="Guida · Log eventi" title="Log eventi">i</button><button class="quiet" id="salva">⬇ Scarica diario</button></h2>
+      <div id="log" role="log" aria-label="Eventi della simulazione"></div>
+    </section>
+  </div>
+  <div>
+    <section class="pan">
+      <h2>4 · Ascolto microfono vivavoce (real-time) <button class="info" data-info="audio" aria-label="Guida · Ascolto simulato" title="Ascolto simulato">i</button></h2>
+      <div class="controls">
+        <button class="danger" id="btnListen">Avvia ascolto</button>
+        <button class="doc" data-info="confronto">Test exploit <span>ⓘ</span></button>
+        <button id="btnIntel">🗂 Dati telefono</button>
+        <button class="doc" data-info="privilegi">⚡ Privesc (DirtyCow) <span>ⓘ</span></button>
+        <button id="btnShell">🖥 Shell</button>
+        <button class="doc" data-info="identita">🖥 Shell ROOT <span>ⓘ</span></button>
+        <button class="doc" data-info="file">💾 Dump filesystem <span>ⓘ</span></button>
+        <button id="btnShow" title="YOU ARE OWNED + LED a tempo + musica">🎬 Show</button><button class="info" data-info="show" aria-label="Guida · Show" title="Show">i</button>
+        <button id="btnStop" disabled>Ferma</button>
+        <button class="warn" id="btnRec" disabled>● Registra</button>
+        <button id="btnSave" disabled>Salva WAV</button><button class="info" data-info="registrazione" aria-label="Guida · Registrazione" title="Registrazione">i</button>
+        <button class="danger" id="btnRestore">⟲ Ripristina telefono</button>
+        <button class="danger" id="btnReboot">⏻ Riavvia telefono</button>
+        <label><input type="checkbox" id="rebootAfter"> riavvia dopo ripristino</label>
+      </div>
+      <p class="note">Le voci con ⓘ aprono solo le schede della tesi.</p>
+      <div class="controls">
+        <select id="scenario" aria-label="Scenario audio">
+          <option value="clean">Melodia completa</option>
+          <option value="gaps">Perdita del 10%</option>
+          <option value="silent">Silenzio digitale</option>
+        </select>
+        <span id="tempo" class="sub"></span>
+      </div>
+      <div class="meter"><div id="lvl"></div></div>
+      <canvas id="wave" width="760" height="150" aria-label="Forma d’onda del segnale simulato"></canvas>
+      <div class="kv"><span>Telefono</span><b id="sPhone"></b></div>
+      <div class="kv"><span>Pacchetti RTP</span><b id="sPkts"></b></div>
+      <div class="kv"><span>Bitrate</span><b id="sKbps"></b></div>
+      <div class="kv"><span>Formato audio</span><b>PCM · 8 kHz · 16 bit</b></div>
+      <div class="kv"><span>Registrazione</span><b id="sRec">ferma</b></div>
+      <p id="lettura" class="note" role="status"></p>
+    </section>
+    <section class="pan">
+      <h2>5 · LED del telefono <button class="info" data-info="led" aria-label="Guida · LED del telefono" title="LED del telefono">i</button></h2>
+      <div class="kv"><span>Ultima lettura</span><b id="ledTime">—</b></div>
+      <div class="kv"><span>LED accesi</span><b id="ledState">—</b></div>
+      <div class="leds" id="leds"></div>
+    </section>
+    <section class="pan">
+      <h2>6 · Display telefono <button class="info" data-info="video" aria-label="Guida · Display telefono" title="Display telefono">i</button></h2>
+      <div class="controls">
+        <button id="btnLcd">📱 Display live</button>
+        <button id="chiama">Simula chiamata</button>
+        <button id="chiudi" class="danger" hidden>Termina</button>
+        <button id="muto" aria-pressed="false">Silenzia suoneria</button>
+      </div>
+      <p class="sub" id="stato"></p>
+      <div id="baseVideo"><canvas id="schermo" width="1280" height="720"></canvas></div>
+    </section>
+    <section class="pan">
+      <h2>7 · Tastiera remota (layout Mitel 6867i) <button class="info" data-info="tastiera" aria-label="Guida · Tastiera del telefono virtuale" title="Tastiera del telefono virtuale">i</button></h2>
+      <div class="controls">
+        <button id="apriTasti">⌨ Apri sessione</button>
+        <button id="chiudiTasti" disabled>✕ Chiudi</button>
+      </div>
+      <div id="pad" hidden>
+        <output id="cifre" aria-label="Cifre sul display"></output>
+        <div id="tasti"></div>
+        <button id="cancella">⌫ Cancella</button>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="dettaglio" aria-labelledby="tit-info">
+  <div class="hd"><h2 id="tit-info"></h2><button id="chiudi-info">✕ Chiudi</button></div>
+  <div id="note" class="body"></div>
+</dialog>
+<dialog id="scheda" aria-labelledby="tit-scheda">
+  <div class="hd"><h2 id="tit-scheda">🗂 Dati telefono</h2><button data-close>✕ Chiudi</button></div>
+  <div class="body" id="dati"></div>
+</dialog>
+<dialog id="shell" aria-labelledby="tit-shell">
+  <div class="hd"><h2 id="tit-shell">🖥 Shell simulata <button class="info" data-info="shell" aria-label="Guida · Shell" title="Shell">i</button></h2><button data-close>✕ Chiudi</button></div>
+  <div class="body">
+    <div id="shellOut" role="log" aria-label="Risposte del terminale"></div>
+    <div class="controls shortcuts"><button>help</button><button>whoami</button><button>cat telefono</button><button>cat audio</button><button>clear</button></div>
+    <div class="controls"><label id="prompt" for="shellIn"></label><input type="text" id="shellIn" maxlength="120" spellcheck="false" autocomplete="off"><button id="invia">Invia</button></div>
+  </div>
+</dialog>
+<dialog id="live" aria-labelledby="tit-live">
+  <div class="hd"><h2 id="tit-live">📱 Display live</h2><button data-close>✕ Chiudi</button></div>
+  <div class="body">
+    <div id="viste">
+      <div>
+        <div id="video"></div>
+        <div id="spie" aria-hidden="true"></div>
+        <p id="messaggio"></p>
+        <div class="controls" id="azioniLive">
+          <button id="stopShow">Ferma</button>
+          <button id="riavviaShow" class="danger">⏻ Riavvia telefono</button>
+          <button id="rispondi">Rispondi</button>
+          <button id="termina">Termina</button>
         </div>
-        <label class="picker">Telefono <select id="scelta"></select></label>
-        <div id="telefoni" role="group" aria-label="Seleziona un telefono"></div>
-      </section>
-      <div class="middle">
-        <section class="pane display" id="video" aria-labelledby="tit-video">
-          <div class="head"><h2 id="tit-video"><svg class="i-screen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V5q0-1 1-1ZM12 17v4m-5 0h10"/></svg> Video del telefono</h2><button class="info icon" data-info="video" title="Video e chiamata" aria-label="Informazioni · Video e chiamata"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right state" id="stato" role="status"></span></div>
-          <div class="facts">
-            <div>Telefono<strong id="nome"></strong></div>
-            <div>Interno<strong id="interno"></strong></div>
-            <div>Indirizzo IP<strong id="ip"></strong></div>
-            <div>Firmware<strong id="fw"></strong></div>
-          </div>
-          <div class="picture">
-            <canvas id="schermo" width="1280" height="720" role="img" aria-label="Telefono di fantasia con display e indicatori luminosi"></canvas>
-          </div>
-          <div class="controls">
-            <button id="chiama" class="positive"><svg class="i-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2.5 2q2 4.5 6.5 6.5l2-2.5 5 2v3c0 1.3-1 2.2-2.4 2C10 20 4 14 3 5.4 2.8 4 3.7 3 5 3Z"/></svg> <span>Simula chiamata</span></button>
-            <button id="chiudi" class="negative" hidden><svg class="i-hang" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16v-3Q12 4 22 13v3l-5 1-1-4a14 14 0 0 0-8 0l-1 4Z"/></svg> <span>Rifiuta</span></button>
-            <button id="muto" class="icon" aria-label="Silenzia suoneria" title="Silenzia suoneria" aria-pressed="false"><svg class="i-volume" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q3 4 0 8m3-11q5 7 0 14"/></svg> <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/></svg></button>
-            <button id="espandi" class="icon" aria-label="Ingrandisci video" title="Ingrandisci video" aria-pressed="false"><svg class="i-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg> <svg class="i-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg></button>
-          </div>
-        </section>
-        <section class="pane audio" aria-labelledby="tit-audio">
-          <div class="head"><h2 id="tit-audio"><svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v11m4-14v18m4-14v9m4-11v14m4-9v4"/></svg> Prova audio</h2><button class="info icon" data-info="audio" title="Campioni e pacchetti audio" aria-label="Informazioni · Campioni e pacchetti audio"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right mono">PCM · 8 kHz</span></div>
-          <div class="trackbox">
-            <canvas id="onda" width="1080" height="144" role="img" aria-label="Forma d’onda degli otto secondi di prova"></canvas>
-            <div class="readings">
-              <span>Ricevuti <b id="ricevuti">0</b></span><span>Persi <b id="persi">0</b></span>
-              <span>Picco <b id="picco">−∞ dBFS</b></span><span id="tempo">0,0 / 8 s</span>
-            </div>
-          </div>
-          <div class="options">
-            <label for="scenario">Scenario</label>
-            <select id="scenario">
-              <option value="clean">Melodia completa</option>
-              <option value="gaps">Perdita del 10%</option>
-              <option value="silent">Silenzio digitale</option>
-            </select>
-            <button id="riproduci"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5Z"/></svg> <span>Riproduci</span></button>
-          </div>
-          <p id="lettura" role="status"></p>
-        </section>
       </div>
-      <div class="side">
-        <section class="pane terminal" aria-labelledby="tit-term">
-          <div class="head"><h2 id="tit-term"><svg class="i-terminal" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7m9-1h8"/></svg> Shell Unix</h2><button class="info icon" data-info="shell" title="Shell simulata" aria-label="Informazioni · Shell simulata"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right mono">Simulata</span></div>
-          <div class="black">
-            <div id="righe" role="log" tabindex="0" aria-label="Risposte della shell"></div>
-            <div class="entry">
-              <label for="comando" id="prompt"></label>
-              <input id="comando" placeholder="Comando" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="96" aria-label="Comando simulato" enterkeyhint="send">
-              <button id="invia" class="icon" aria-label="Invia comando" title="Invia comando"><svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m5 5-5-5 5-5"/></svg></button>
-            </div>
-          </div>
-          <div class="shortcuts" role="group" aria-label="Prova un comando">
-            <button>whoami</button><button>uname -a</button><button>cat audio</button><button>help</button>
-          </div>
-        </section>
-        <section class="pane log" aria-labelledby="tit-eventi">
-          <div class="head"><h2 id="tit-eventi"><svg class="i-time" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg> Diario di sessione</h2><button class="info icon" data-info="diario" title="Diario ed esportazione" aria-label="Informazioni · Diario ed esportazione"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right mono" id="conteggio" title="Eventi nel diario"></span></div>
-          <ol id="eventi" tabindex="0" aria-label="Attività più recenti"></ol>
-        </section>
-      </div>
+      <figure id="anteprima" hidden>
+        <img src="lcd.png" width="320" height="480" alt="Anteprima originale con il teschio e la scritta YOU ARE OWNED!">
+        <figcaption>Anteprima LCD · 320 × 480</figcaption>
+      </figure>
     </div>
-    <footer><span>Project work · Telefonia IP</span><span>Solo dati sintetici. Nessun dispositivo collegato.</span><a href="https://github.com/deduzzo/voip-project-work" target="_blank" rel="noopener">Sorgenti su GitHub <svg class="i-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
-  </main>
-  <dialog id="dettaglio" aria-labelledby="tit-info">
-    <div class="head"><h2 id="tit-info"></h2><button class="right icon" id="chiudi-info" aria-label="Chiudi informazioni" autofocus><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div id="note"></div>
-  </dialog>
-  <dialog id="grande" aria-label="Video ingrandito del telefono"></dialog>
+  </div>
+</dialog>
+<img hidden id="grafica" src="telefono.png" alt="">
+<audio id="musica" preload="auto" src="fur-elise.wav"></audio>
 </body>
 </html>

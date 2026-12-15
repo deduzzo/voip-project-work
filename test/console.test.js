@@ -8,40 +8,43 @@ const Audio = require('../console/audio');
 const telefoni = Demo.inventario();
 const scegli = id => Demo.seleziona(telefoni, id);
 
-test('La console presenta 12 telefoni distinti con indirizzi di documentazione', () => {
-  assert.equal(telefoni.length, 12);
-  assert.equal(new Set(telefoni.map(t => t.id)).size, 12);
-  assert.equal(new Set(telefoni.map(t => t.indirizzo)).size, 12);
-  assert.equal(new Set(telefoni.map(t => t.modello)).size, 3);
-  assert.equal(new Set(telefoni.map(t => t.interno)).size, 12);
-  for (const t of telefoni) assert.match(t.indirizzo, /^192\.0\.2\.(1[1-9]|2[0-2])$/);
+test('Le cinque righe coincidono con l’inventario illustrativo riportato nella tesi', () => {
+  assert.deepEqual(telefoni.map(t => [t.nome, t.indirizzo, t.modello, t.interno, t.firmware]), [
+    ['DEMO 01', '192.0.2.11', '6863i', '9001', '6.3.0.73'],
+    ['DEMO 02', '192.0.2.12', '6865i', '9002', '6.3.0.73'],
+    ['DEMO 03', '192.0.2.13', '6867i', '9003', '6.3.0.73'],
+    ['DEMO 04', '192.0.2.14', '6869i', '9004', '6.3.0.73'],
+    ['DEMO 05', '192.0.2.15', '6940', '9005', '6.3.0.73']
+  ]);
 });
 
-test('Il telefono predefinito è T-02, anche quando manca la selezione', () => {
-  assert.equal(scegli('T-08').interno, '208');
-  assert.equal(scegli('assente').id, 'T-02');
-  assert.equal(scegli(null).id, 'T-02');
+test('Il telefono predefinito è il 6867i', () => {
+  assert.equal(scegli('demo-05').interno, '9005');
+  assert.equal(scegli('assente').id, 'demo-03');
+  assert.equal(scegli(null).modello, '6867i');
 });
 
-test('Due telefoni della stessa linea mostrano firmware diversi', () => {
-  assert.equal(scegli('T-01').modello, scegli('T-02').modello);
-  assert.notEqual(Demo.risposta('uname -a', scegli('T-01')), Demo.risposta('uname -a', scegli('T-02')));
+test('La scheda del terminale segue la selezione', () => {
+  for (const t of telefoni) {
+    const scheda = Demo.risposta('cat telefono', scegli(t.id));
+    for (const k of ['nome','modello','indirizzo','interno','firmware']) assert.ok(scheda.includes(t[k]));
+  }
 });
 
 test('La shell distingue l’utente di fantasia dall’interno selezionato', () => {
-  assert.equal(Demo.risposta(' whoami ', scegli('T-02')), 'studente');
-  assert.match(Demo.risposta('cat telefono', scegli('T-02')), /Interno 202/);
-  assert.equal(Demo.risposta('clear', scegli('T-02')), null);
+  assert.equal(Demo.risposta(' whoami ', scegli('demo-02')), 'studente');
+  assert.match(Demo.risposta('cat telefono', scegli('demo-02')), /Interno 9002/);
+  assert.equal(Demo.risposta('clear', scegli('demo-02')), null);
 });
 
 test('La shell riconosce solo frasi complete del vocabolario', () => {
   for (const input of ['cat file', 'echo testo', 'whoami altro', 'toString', 'ls e poi pwd']) {
-    assert.match(Demo.risposta(input, scegli('T-02')), /non previsto/);
+    assert.match(Demo.risposta(input, scegli('demo-02')), /non previsto/);
   }
 });
 
 test('La shell distingue gli scenari anche quando hanno lo stesso conteggio', () => {
-  const t = scegli('T-02');
+  const t = scegli('demo-02');
   assert.match(Demo.risposta('help', t), /cat audio/);
   assert.match(Demo.risposta('cat audio', t), /da avviare/);
   for (const [modo, scenario] of [['clean','Melodia completa'], ['silent','Silenzio digitale']]) {
@@ -53,11 +56,11 @@ test('La shell distingue gli scenari anche quando hanno lo stesso conteggio', ()
 });
 
 test('La shell legge i contatori parziali e finali del telefono selezionato', () => {
-  const t = scegli('T-09');
+  const t = scegli('demo-04');
   const s = Audio.signal('gaps');
   const prova = {scenario:'Perdita del 10%', stato:'in corso', ...Demo.misura(s, 0.8)};
   const prima = Demo.risposta('cat audio', t, prova);
-  assert.match(prima, /T-09 · Perdita del 10%\nProva in corso\nRicevuti 30 · Persi 10/);
+  assert.match(prima, /demo-04 · Perdita del 10%\nProva in corso\nRicevuti 30 · Persi 10/);
   const fine = Demo.risposta('cat audio', t, {...prova, stato:'conclusa', ...Demo.misura(s, 8)});
   assert.match(fine, /Prova conclusa\nRicevuti 360 · Persi 40/);
 });

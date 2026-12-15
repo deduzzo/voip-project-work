@@ -3,7 +3,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const telefoni = Demo.inventario();
-  let corrente = Demo.seleziona(telefoni, 'T-02');
+  let corrente = Demo.seleziona(telefoni, 'demo-03');
   const riduci = matchMedia('(prefers-reduced-motion: reduce)');
   const eventi = [];
   const ora = new Intl.DateTimeFormat('it-IT', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -14,28 +14,59 @@
     return n;
   }
 
-  function annota(testo, telefono = corrente.id) {
+  function annota(testo, telefono = corrente.nome, stile = '') {
     const adesso = new Date();
     eventi.push({ istante: adesso.toISOString(), telefono, evento: testo });
-    const li = document.createElement('li');
-    li.append(nodo('time', ora.format(adesso)), nodo('strong', telefono || 'Demo'), nodo('span', testo));
-    $('eventi').prepend(li);
+    const riga = document.createElement('div');
+    riga.className = stile;
+    riga.append(nodo('time', ora.format(adesso)), nodo('b', telefono || 'Console'), nodo('span', testo));
+    const log = $('log');
+    log.append(riga);
     if (eventi.length > 200) {
       eventi.shift();
-      $('eventi').lastChild.remove();
+      log.firstChild.remove();
     }
-    $('conteggio').textContent = eventi.length;
-    $('eventi').scrollTop = 0;
+    log.scrollTop = log.scrollHeight;
   }
-  $('salva').onclick = () => {
-    const dati = {origine:'Simulazione VoIP · dati sintetici', eventi};
+
+  function salva(nome, dati, type) {
     const link = document.createElement('a');
-    link.download = 'sessione-voip.json';
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 2)], {type:'application/json'}));
+    link.download = nome;
+    link.href = URL.createObjectURL(new Blob([dati], {type}));
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  }
+  const campi = {indirizzo:'IP', modello:'Modello', nome:'Nome (display)', interno:'Interno', firmware:'Fw'};
+  const valori = t => Object.keys(campi).map(k => t[k]);
+  const origine = 'Console Audit VoIP · Simulazione';
+  $('salva').onclick = () => salva('sessione-voip.json', JSON.stringify({origine, eventi}, null, 2), 'application/json');
+  $('json').onclick = () => salva('telefoni.json', JSON.stringify({origine, telefoni}, null, 2), 'application/json');
+  $('pdf').onclick = () => window.print();
+  $('md').onclick = () => {
+    const righe = [Object.values(campi), Object.keys(campi).map(() => '---'), ...telefoni.map(valori)];
+    salva('telefoni.md', '# ' + origine + '\n\n' + righe.map(r => '| ' + r.join(' | ') + ' |').join('\n') + '\n', 'text/markdown');
+  };
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  for (const d of document.querySelectorAll('dialog:not(#dettaglio)')) {
+    d.onclick = e => { if (e.target === d) d.close(); };
+  }
+  $('btnIntel').onclick = () => {
+    $('dati').replaceChildren();
+    for (const [k, nome] of Object.entries(campi)) {
+      const r = document.createElement('div');
+      r.className = 'kv';
+      r.append(nodo('span', nome), nodo('b', corrente[k]));
+      $('dati').append(r);
+    }
+    $('scheda').showModal();
+    annota('Dati telefono · ' + corrente.modello + ' · ' + corrente.indirizzo);
+  };
+  $('btnShell').onclick = () => {
+    $('shell').showModal();
+    $('shellOut').scrollTop = $('shellOut').scrollHeight;
+    $('shellIn').focus();
   };
 
   // Ogni telefono ha una sessione di terminale effimera, azzerata al cambio.
@@ -44,9 +75,9 @@
   function nuovaShell() {
     cronologia.length = 0;
     indice = 0;
-    $('comando').value = '';
+    $('shellIn').value = '';
     $('prompt').textContent = 'studente@' + corrente.id.toLowerCase() + ':~$';
-    $('righe').replaceChildren(
+    $('shellOut').replaceChildren(
       nodo('p', 'DemoOS  ' + corrente.firmware + '   /   ' + corrente.id),
       nodo('p', 'Digita help o scegli un comando.'),
       nodo('strong', $('prompt').textContent + ' cat telefono'),
@@ -60,17 +91,17 @@
     if (cronologia.length > 50) cronologia.shift();
     indice = cronologia.length;
     const esito = Demo.risposta(riga, corrente, prova);
-    const righe = $('righe');
+    const righe = $('shellOut');
     if (esito === null) righe.replaceChildren();
     else {
       righe.append(nodo('strong', $('prompt').textContent + ' ' + riga), nodo('pre', esito));
       while (righe.children.length > 100) righe.firstChild.remove();
       righe.scrollTop = righe.scrollHeight;
     }
-    $('comando').value = '';
+    $('shellIn').value = '';
     annota('Interazione con la shell simulata');
   }
-  $('comando').onkeydown = e => {
+  $('shellIn').onkeydown = e => {
     if (e.key === 'Enter') esegui(e.target.value);
     else if (['ArrowDown','ArrowUp'].includes(e.key)) {
       e.preventDefault();
@@ -78,25 +109,95 @@
       e.target.value = cronologia[indice] || '';
     }
   };
-  $('invia').onclick = () => { esegui($('comando').value); $('comando').focus(); };
+  $('invia').onclick = () => { esegui($('shellIn').value); $('shellIn').focus(); };
   for (const b of document.querySelectorAll('.shortcuts button')) {
     b.onclick = () => esegui(b.textContent);
   }
 
-  // La chiamata è una sequenza di stati disegnati nel browser.
+  // Solo lo stato del telefono di fantasia è modificabile.
   let fase = 'idle', inizio = 0, muto = false, suoneria, timerVideo;
   const stati = {idle:'A riposo', ringing:'In arrivo', active:'In chiamata', ended:'Conclusa'};
+  const musica = $('musica');
+  const immagini = new Set();
+  const conImmagine = () => immagini.has(corrente.id);
+  let giro = 0, completato = false, avviso = '', cifre = '', ultimoLed = '';
+  // Spie illustrative raggruppate come nella fotografia del capitolo 4.
+  const spie = [];
+  for (const nome of ['L1','L2','Mute','Speaker','1','2','3','4','5','6','Attesa','Trasf.','Messaggi']) {
+    const led = document.createElement('div');
+    led.className = 'led';
+    const punto = document.createElement('span');
+    punto.className = 'dot';
+    const copia = punto.cloneNode();
+    led.append(punto, nome);
+    $('leds').append(led);
+    $('spie').append(copia);
+    spie.push([punto, copia]);
+  }
+  function indicatori(accesi) {
+    const adesso = ora.format(new Date());
+    if (ultimoLed === adesso + accesi) return;
+    ultimoLed = adesso + accesi;
+    $('ledTime').textContent = adesso;
+    $('ledState').textContent = accesi ? spie.length : 0;
+    for (const punti of spie) for (const p of punti) p.classList.toggle('on', accesi);
+  }
   function disegna() {
     clearTimeout(timerVideo);
     const elapsed = (performance.now() - inizio) / 1000;
     if (fase === 'ringing' && elapsed >= 24) return cambia('ended', 'Chiamata senza risposta');
     if (fase === 'ended' && elapsed >= 3) return cambia('idle');
+    // La cadenza luminosa è una ricostruzione agganciata al tempo del brano.
+    const luce = giro > 0 && (riduci.matches || musica.currentTime % 0.6 < 0.32);
+    indicatori(luce);
+    const immagine = conImmagine() && $('grafica').naturalWidth ? $('grafica') : null;
     drawPhone($('schermo'), {
-      id:corrente.id, model:corrente.modello, extension:corrente.interno, now:new Date(),
-      phase:fase, muted:false, elapsed:riduci.matches && fase === 'ringing' ? 0.5 : elapsed
+      id:corrente.nome, model:corrente.modello, extension:corrente.interno, now:new Date(),
+      phase:fase, muted:false, elapsed:riduci.matches && fase === 'ringing' ? 0.5 : elapsed,
+      luce, immagine, cifre
     });
-    timerVideo = setTimeout(disegna, fase === 'ringing' && !riduci.matches ? 80 : 500);
+    if ($('live').open) {
+      const testo = giro ? '♪ Für Elise · ' + giro + '/2 · ' + musica.currentTime.toFixed(1).replace('.', ',') + ' / 13,5 s'
+        : avviso || (conImmagine() ? 'Display: YOU ARE OWNED (resta finché non riavvii)' : stati[fase]);
+      if ($('messaggio').textContent !== testo) $('messaggio').textContent = testo;
+    }
+    timerVideo = setTimeout(disegna, (giro || fase === 'ringing') && !riduci.matches ? 80 : 500);
   }
+  function sincronizza() {
+    const occupato = conImmagine();
+    const inCorso = ['active','ringing'].includes(fase);
+    $('tit-live').textContent = (occupato ? '🎬 Show ' : '📱 Display live · ') + corrente.indirizzo +
+      (occupato && !giro && completato ? ' — COMPLETATO' : '');
+    $('anteprima').hidden = !occupato;
+    $('stopShow').hidden = !giro;
+    $('riavviaShow').hidden = !occupato;
+    $('btnShow').disabled = !!giro;
+    $('btnStop').disabled = !giro && !player;
+    $('btnListen').disabled = !!giro || !!player;
+    $('scenario').disabled = !!giro;
+    $('stato').textContent = corrente.nome + ' · ' + (occupato ? 'YOU ARE OWNED' : stati[fase]);
+    $('schermo').setAttribute('aria-label', $('stato').textContent + ' · interno ' + corrente.interno +
+      (inCorso ? ' · Portineria, 100' : '') + (cifre ? ' · ' + cifre : ''));
+    for (const id of ['chiama','rispondi']) {
+      $(id).hidden = fase === 'active' || occupato;
+      $(id).textContent = fase === 'ringing' ? 'Rispondi' : 'Simula chiamata';
+    }
+    for (const id of ['chiudi','termina']) {
+      $(id).hidden = !inCorso;
+      $(id).textContent = fase === 'ringing' ? 'Rifiuta' : 'Termina';
+    }
+    $('apriTasti').disabled = occupato || !$('pad').hidden || fase !== 'idle';
+    $('chiudiTasti').disabled = $('pad').hidden;
+    $('cifre').textContent = cifre;
+    disegna();
+  }
+  function apriVideo() {
+    $('video').append($('schermo'));
+    $('live').showModal();
+    sincronizza();
+  }
+  $('btnLcd').onclick = apriVideo;
+  $('live').onclose = () => $('baseVideo').append($('schermo'));
   function squillo() {
     suoneria?.stop();
     suoneria = fase === 'ringing' && !muto ? DemoAudio.ring() : null;
@@ -105,66 +206,114 @@
     fase = stato;
     inizio = performance.now();
     squillo();
+    cifre = '';
+    $('pad').hidden = true;
     if (messaggio) annota(messaggio);
     if (avvisoSquillo) {
       avvisoSquillo = false;
       $('lettura').textContent = suggerimenti[$('scenario').value];
     }
-    $('stato').textContent = stati[fase];
-    $('stato').dataset.fase = fase;
-    $('schermo').setAttribute('aria-label', 'Telefono ' + corrente.id + ', interno ' + corrente.interno +
-      '. ' + stati[fase] + (['active','ringing'].includes(fase) ? ' · Portineria, 100' : ''));
-    $('chiama').hidden = fase === 'active';
-    $('chiama').querySelector('span').textContent = fase === 'ringing' ? 'Rispondi' : 'Simula chiamata';
-    $('chiudi').hidden = !['active','ringing'].includes(fase);
-    $('chiudi').querySelector('span').textContent = fase === 'ringing' ? 'Rifiuta' : 'Termina';
-    disegna();
+    sincronizza();
   }
-  $('chiama').onclick = () => {
-    if (fase === 'ringing') {
-      cambia('active', 'Risposta alla Portineria');
-      $('chiudi').focus({preventScroll:true});
-    } else {
+  $('chiama').onclick = $('rispondi').onclick = () => {
+    if (fase === 'ringing') cambia('active', 'Risposta alla Portineria');
+    else {
       fermaAudio();
       cambia('ringing', 'Chiamata dalla Portineria · 100');
     }
   };
-  $('chiudi').onclick = () => {
+  $('chiudi').onclick = $('termina').onclick = () => {
     const durata = Math.floor((performance.now() - inizio) / 1000);
     fermaAudio();
     cambia('ended', fase === 'active' ? 'Chiamata conclusa · ' + durata + ' s' : 'Chiamata rifiutata');
-    $('chiama').focus({preventScroll:true});
   };
-  function commuta(b, attivo, testo) {
-    b.setAttribute('aria-pressed', String(attivo));
-    b.setAttribute('aria-label', testo);
-    b.title = testo;
-  }
   $('muto').onclick = () => {
     muto = !muto;
-    commuta($('muto'), muto, muto ? 'Riattiva suoneria' : 'Silenzia suoneria');
+    $('muto').setAttribute('aria-pressed', String(muto));
+    $('muto').textContent = muto ? 'Riattiva suoneria' : 'Silenzia suoneria';
     squillo();
     annota(muto ? 'Suoneria disattivata' : 'Suoneria attivata');
   };
-  const grande = $('grande');
-  const sede = $('video').parentElement;
-  $('espandi').onclick = () => {
-    if (grande.open) return grande.close();
-    grande.append($('video'));
-    grande.showModal();
-    commuta($('espandi'), true, 'Riduci video');
-    $('espandi').focus();
+
+  $('apriTasti').onclick = () => {
+    $('pad').hidden = false;
+    sincronizza();
+    $('tasti').firstChild.focus();
   };
-  grande.onclose = () => {
-    sede.prepend($('video'));
-    commuta($('espandi'), false, 'Ingrandisci video');
-    $('espandi').focus({preventScroll:true});
+  $('chiudiTasti').onclick = () => cambia('idle');
+  function digita(valore) {
+    cifre = valore.slice(0, 16);
+    sincronizza();
+  }
+  for (const [i, tasto] of [...'123456789*0#'].entries()) {
+    const b = nodo('button', tasto);
+    const lettere = ['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'][i];
+    if (lettere) b.append(nodo('small', lettere));
+    b.onclick = () => digita(cifre + tasto);
+    $('tasti').append(b);
+  }
+  $('cancella').onclick = () => digita(cifre.slice(0,-1));
+
+  // Le due letture del file grafico e la traccia WAV sono risorse statiche locali.
+  let esecuzione = 0;
+  function fineShow(messaggio) {
+    if (!giro) return;
+    esecuzione++;
+    giro = 0;
+    musica.pause();
+    musica.currentTime = 0;
+    avviso = messaggio;
+    annota('🎬 Show · ' + messaggio.split('\n')[0]);
+    sincronizza();
+  }
+  function suona() {
+    const id = ++esecuzione;
+    musica.currentTime = 0;
+    musica.play().catch(() => {
+      if (id === esecuzione) fineShow('Audio non disponibile nel browser.');
+    });
+  }
+  musica.onended = () => {
+    if (!giro) return;
+    if (giro === 1) {
+      giro = 2;
+      suona();
+    } else {
+      completato = true;
+      fineShow('Display: YOU ARE OWNED (resta finché non riavvii)\nLED: lampeggiati a tempo poi spenti\nAltoparlante: Für Elise x2');
+    }
   };
-  grande.onclick = e => { if (e.target === grande) grande.close(); };
+  $('btnShow').onclick = () => {
+    fermaAudio();
+    immagini.add(corrente.id);
+    giro = 1;
+    completato = false;
+    avviso = '';
+    cambia('idle', '🎬 Show su ' + corrente.indirizzo + '...');
+    apriVideo();
+    suona();
+  };
+  function ferma() {
+    fineShow('Show interrotto. L’immagine resta sul display fino al riavvio.');
+    fermaAudio();
+  }
+  $('btnStop').onclick = $('stopShow').onclick = ferma;
+  function ripristina(riavvio) {
+    ferma();
+    if (riavvio) immagini.delete(corrente.id);
+    completato = false;
+    avviso = '';
+    preparaAudio();
+    nuovaShell();
+    cambia('idle', riavvio ? 'Riavvio simulato · ' + corrente.nome : 'Ripristino simulato · ' + corrente.nome);
+    if ($('live').open) $('live').close();
+  }
+  $('btnRestore').onclick = () => ripristina($('rebootAfter').checked);
+  $('btnReboot').onclick = $('riavviaShow').onclick = () => ripristina(true);
 
   let traccia, player, frame, avvisoSquillo = false;
   const prova = {};
-  const onda = $('onda'), ctx = onda.getContext('2d');
+  const onda = $('wave'), ctx = onda.getContext('2d');
   const W = onda.width, H = onda.height;
   const base = document.createElement('canvas');
   base.width = W;
@@ -193,9 +342,10 @@
     const {persi, ricevuti, picco} = Demo.misura(traccia, t);
     prova.persi = persi;
     prova.ricevuti = ricevuti;
-    $('ricevuti').textContent = ricevuti;
-    $('persi').textContent = persi;
-    $('picco').textContent = (picco ? Math.round(20 * Math.log10(picco)) : '−∞') + ' dBFS';
+    $('sPkts').textContent = ricevuti + ' ricevuti · ' + persi + ' persi';
+    $('sKbps').textContent = t < 0.02 ? '—' :
+      (ricevuti * 160 * 16 / t / 1000).toFixed(1).replace('.', ',') + ' kbit/s · PCM 16 bit';
+    $('lvl').style.width = Math.min(100, picco * 500) + '%';
     $('tempo').textContent = t.toFixed(1).replace('.',',') + ' / 8 s';
     ctx.drawImage(base,0,0);
     if (t > 0 && t < 8) {
@@ -215,6 +365,7 @@
   function preparaAudio() {
     avvisoSquillo = false;
     fermaAudio();
+    azzeraWav();
     const modo = $('scenario').value;
     prova.scenario = $('scenario').selectedOptions[0].textContent;
     prova.stato = 'da avviare';
@@ -223,24 +374,51 @@
     mostraAudio(0);
     $('lettura').textContent = suggerimenti[modo];
   }
-  function pulsanteAudio(attivo) {
-    $('riproduci').dataset.attivo = String(attivo);
-    $('riproduci').querySelector('span').textContent = attivo ? 'Ferma' : 'Riproduci';
+  let da = null, wav = null;
+  function azzeraWav() {
+    da = wav = null;
+    $('btnRec').disabled = true;
+    $('btnRec').textContent = '● Registra';
+    $('btnSave').disabled = true;
+    $('sRec').textContent = 'ferma';
   }
+  function fineRegistrazione(t) {
+    if (da === null) return;
+    if (t > da + 1 / traccia.rate) {
+      wav = DemoWav.encode(traccia, da, t);
+      $('sRec').textContent = (t - da).toFixed(2).replace('.', ',') + ' s · WAV pronto';
+      $('btnSave').disabled = false;
+      annota('Registrazione · ' + prova.scenario + ' · ' + $('sRec').textContent);
+    } else azzeraWav();
+    $('btnRec').textContent = '● Registra';
+    da = null;
+  }
+  $('btnRec').onclick = () => {
+    if (!player) return;
+    if (da !== null) return fineRegistrazione(player.elapsed());
+    da = player.elapsed();
+    $('btnSave').disabled = true;
+    $('sRec').textContent = 'in corso';
+    $('btnRec').textContent = '■ Fine registrazione';
+  };
+  $('btnSave').onclick = () => salva(corrente.id + '-' + $('scenario').value + '.wav', wav, 'audio/wav');
   function fermaAudio() {
     if (!player) return;
     cancelAnimationFrame(frame);
     player.stop();
-    mostraAudio(player.elapsed());
+    const secondi = player.elapsed();
+    mostraAudio(secondi);
+    fineRegistrazione(secondi);
     prova.stato = 'interrotta';
     player = null;
-    pulsanteAudio(false);
-    $('lettura').textContent = 'Prova interrotta. Premi Riproduci per ricominciare.';
+    $('lvl').style.width = '0%';
+    $('btnRec').disabled = true;
+    sincronizza();
+    $('lettura').textContent = 'Prova interrotta. Premi Avvia ascolto per ricominciare.';
     annota('Prova audio interrotta');
   }
   $('scenario').onchange = preparaAudio;
-  $('riproduci').onclick = () => {
-    if (player) return fermaAudio();
+  $('btnListen').onclick = () => {
     if (fase === 'ringing') {
       avvisoSquillo = true;
       $('lettura').textContent = 'Prima di avviare la prova, rispondi alla chiamata o rifiutala.';
@@ -251,11 +429,13 @@
     prova.stato = 'in corso';
     annota('Avvio audio · ' + nome);
     $('lettura').textContent = suggerimenti[modo];
-    pulsanteAudio(true);
+    $('btnRec').disabled = false;
     player = DemoAudio.play(traccia, errore => {
-      player = null;
       cancelAnimationFrame(frame);
-      pulsanteAudio(false);
+      fineRegistrazione(errore ? player.elapsed() : 8);
+      player = null;
+      $('btnRec').disabled = true;
+      sincronizza();
       if (errore) {
         prova.stato = 'non disponibile';
         $('lettura').textContent = 'Audio non disponibile. Controlla le impostazioni del browser.';
@@ -268,8 +448,9 @@
         gaps:'Mancano 40 pacchetti. La melodia resta riconoscibile.',
         silent:'400 pacchetti ricevuti, tutti con campioni a zero. Il conteggio da solo non dimostra che ci sia voce.'
       }[modo];
-      annota(nome + ' · ' + ricevuti + ' pacchetti su 400');
+      annota(nome + ' · ' + ricevuti + ' pacchetti su 400', corrente.nome, 'ok');
     });
+    sincronizza();
     const aggiorna = () => {
       mostraAudio(player.elapsed());
       frame = requestAnimationFrame(aggiorna);
@@ -279,67 +460,66 @@
 
   const righe = new Map();
   function scegli(t) {
-    fermaAudio();
+    ferma();
     if (fase === 'active' || fase === 'ringing') annota('Chiamata chiusa al cambio di telefono');
     corrente = t;
-    $('scelta').value = t.id;
-    for (const [id, riga] of righe) riga.setAttribute('aria-pressed', String(id === t.id));
-    $('nome').textContent = t.id + ' · ' + t.modello;
-    $('interno').textContent = t.interno;
-    $('ip').textContent = t.indirizzo;
-    $('fw').textContent = t.firmware;
-    cambia('idle');
+    completato = false;
+    avviso = '';
+    for (const [id, riga] of righe) {
+      riga.classList.toggle('sel', id === t.id);
+      riga.querySelector('input').checked = id === t.id;
+    }
+    $('sPhone').textContent = t.indirizzo + ' (' + t.modello + ' · ' + t.nome + ')';
+    $('selezione').textContent = t.nome + ' · ' + t.modello + ' · interno ' + t.interno;
     preparaAudio();
     nuovaShell();
-    annota('Scheda aperta · ' + t.modello + ', gruppo ' + t.gruppo);
+    cambia('idle');
+    annota('Telefono selezionato · ' + t.indirizzo + ' · ' + t.modello + ' · interno ' + t.interno + ' · Fw ' + t.firmware);
   }
   for (const t of telefoni) {
-    const b = document.createElement('button');
-    b.append(nodo('strong', t.id), nodo('span', t.modello), nodo('span', t.indirizzo));
-    b.onclick = () => { if (corrente.id !== t.id) scegli(t); };
-    righe.set(t.id, b);
-    $('telefoni').append(b);
-    $('scelta').add(new Option([t.id, t.modello, t.indirizzo].join(' · '), t.id));
+    const tr = document.createElement('tr');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'telefono';
+    radio.setAttribute('aria-label', 'Seleziona ' + t.nome + ' · ' + t.modello);
+    radio.onchange = () => scegli(t);
+    tr.insertCell().append(radio);
+    for (const v of valori(t)) tr.insertCell().textContent = v;
+    tr.onclick = e => { if (e.target !== radio) radio.click(); };
+    righe.set(t.id, tr);
+    $('telefoni').append(tr);
   }
-  $('scelta').onchange = e => scegli(Demo.seleziona(telefoni, e.target.value));
-  $('contati').textContent = telefoni.length;
-
-  // La scansione rilegge l'elenco incluso, senza destinazioni o richieste di rete.
-  $('scansiona').onclick = () => {
-    const lista = [...righe.values()];
-    $('scansiona').disabled = true;
-    $('scansiona').querySelector('span').textContent = 'Scansione in corso';
-    annota('Scansione simulata avviata', null);
-    lista.forEach(b => b.classList.add('attesa'));
+  $('modelli').textContent = telefoni.map(t => t.modello).join(' · ');
+  function progresso(n) {
+    $('scanBar').style.width = (100 * n / telefoni.length) + '%';
+    $('totale').textContent = n + ' / ' + telefoni.length;
+    $('scanState').textContent = n === telefoni.length ? n + ' telefoni simulati' : 'Scansione simulata · ' + n + '/' + telefoni.length;
+  }
+  // Nessun input di rete. Il pulsante ripresenta le righe della figura della tesi.
+  $('btnScan').onclick = () => {
+    $('btnScan').disabled = true;
+    annota('Scansione simulata avviata', null, 'warn');
+    for (const riga of righe.values()) riga.classList.add('attesa');
     let n = 0;
-    function passo() {
-      const finita = n === lista.length;
-      $('avanzamento').style.transform = 'scaleX(' + n / lista.length + ')';
-      $('contati').textContent = n + '/' + lista.length;
-      $('stato-scan').textContent = finita ? n + ' telefoni simulati censiti' : 'Scheda ' + (n + 1) + ' di ' + lista.length;
-      if (finita) {
-        $('scansiona').disabled = false;
-        $('scansiona').querySelector('span').textContent = 'Ripeti scansione';
-        annota('Inventario aggiornato · ' + n + ' telefoni', null);
-        return;
+    progresso(n);
+    const timer = setInterval(() => {
+      const t = telefoni[n++];
+      righe.get(t.id).classList.remove('attesa');
+      annota([t.indirizzo, t.modello, t.nome, t.interno, 'Fw ' + t.firmware].join(' · '), null);
+      progresso(n);
+      if (n === telefoni.length) {
+        clearInterval(timer);
+        $('btnScan').disabled = false;
+        annota('Inventario aggiornato · ' + n + ' telefoni simulati', null, 'ok');
       }
-      const b = lista[n];
-      b.classList.add('corrente');
-      setTimeout(() => {
-        b.classList.remove('attesa','corrente');
-        n++;
-        passo();
-      }, 240);
-    }
-    passo();
+    }, riduci.matches ? 30 : 320);
   };
-
   window.addEventListener('pagehide', () => {
-    fermaAudio();
+    ferma();
     cambia('idle');
     clearTimeout(timerVideo);
   });
   window.addEventListener('pageshow', e => { if (e.persisted) disegna(); });
-  annota('Sessione simulata iniziata', null);
+  annota('Sessione simulata iniziata', null, 'ok');
   scegli(corrente);
 })();

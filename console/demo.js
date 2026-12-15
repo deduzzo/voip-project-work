@@ -3,23 +3,18 @@
 // Inventario di fantasia. Gli indirizzi di documentazione servono solo per la visualizzazione.
 (function () {
   function inventario() {
-    const gruppi = ['Nord', 'Sud', 'Centro'];
-    return Array.from({length: 12}, (_, indice) => {
-      const n = indice + 1;
-      const serie = 'ABC'[Math.floor(indice / 4)];
+    const modelli = ['6863i', '6865i', '6867i', '6869i', '6940'];
+    return modelli.map((modello, i) => {
+      const n = String(i + 1).padStart(2, '0');
       return {
-        id: 'T-' + String(n).padStart(2, '0'),
-        modello: 'Linea ' + serie,
-        gruppo: gruppi[indice % gruppi.length],
-        interno: String(200 + n),
-        indirizzo: '192.0.2.' + (10 + n),
-        firmware: serie + (n % 2 ? '.2.1' : '.2.3')
+        id: 'demo-' + n, nome: 'DEMO ' + n, modello,
+        interno: String(9001 + i), indirizzo: '192.0.2.' + (11 + i), firmware: '6.3.0.73'
       };
     });
   }
 
   function seleziona(telefoni, id) {
-    return telefoni.find(t => t.id === id) || telefoni.find(t => t.id === 'T-02') || telefoni[0];
+    return telefoni.find(t => t.id === id) || telefoni.find(t => t.id === 'demo-03') || telefoni[0];
   }
 
   // Vocabolario chiuso. L'input viene confrontato per intero con stringhe fisse.
@@ -33,7 +28,7 @@
       case 'uname': return 'DemoOS';
       case 'uname -a': return 'DemoOS ' + t.id.toLowerCase() + ' ' + t.firmware + ' (simulazione)';
       case 'ls': return 'telefono  audio';
-      case 'cat telefono': return [t.id + ' · ' + t.modello, 'Interno ' + t.interno + ' · ' + t.gruppo, 'Firmware ' + t.firmware].join('\n');
+      case 'cat telefono': return [t.nome + ' · ' + t.modello, 'Interno ' + t.interno + ' · ' + t.indirizzo, 'Firmware ' + t.firmware].join('\n');
       case 'cat audio':
         if (!audio) return 'Prova audio da avviare';
         return [
