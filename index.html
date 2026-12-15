@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Esempio didattico di confronto tra il collaudo di telefoni VoIP e il primo rinnovo del profilo. Tutti i dati sono sintetici.">
+  <title>Registro dei collaudi VoIP</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="esempio.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#registro">Vai ai telefoni</a>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <svg width="32" height="22" viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 9v4 M9 5v12 M16 2v18 M23 7v8 M30 10v2"/>
+        </svg>
+        Project work <span aria-hidden="true">/</span> Telefonia IP
+      </div>
+      <strong>Dati sintetici</strong>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1>Registro dei collaudi VoIP</h1>
+        <p>Confronto fra il collaudo e il primo rinnovo del profilo.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="stampa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>
+          Stampa
+        </button>
+        <button type="button" id="esporta" class="primary" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg>
+          Esporta JSON
+        </button>
+      </div>
+    </div>
+    <noscript>Per consultare il registro occorre attivare JavaScript.</noscript>
+    <p id="errore" role="alert" hidden>Impossibile aprire il registro. Verifica che i file dell’esempio siano presenti nella stessa cartella.</p>
+    <div id="app" hidden>
+      <section class="summary" aria-label="Riepilogo dei telefoni visibili">
+        <div class="totals">
+          <div>Telefoni nel filtro <strong id="totale"></strong></div>
+          <div id="rinnovi"></div>
+        </div>
+        <div id="barra" aria-hidden="true"></div>
+        <dl id="conteggi"></dl>
+      </section>
+      <div class="workspace">
+        <section id="registro" class="panel" aria-labelledby="titolo-registro" tabindex="-1">
+          <div class="panel-header">
+            <h2 id="titolo-registro">Telefoni</h2>
+            <p id="risultati" role="status"></p>
+          </div>
+          <div class="filters" role="group" aria-label="Filtra i telefoni">
+            <label>Modello
+              <select id="modello"><option value="">Tutti i modelli</option></select>
+            </label>
+            <label>Esito
+              <select id="esito"><option value="">Tutti gli esiti</option></select>
+            </label>
+            <button type="button" id="ripristina">Azzera filtri</button>
+          </div>
+          <p id="filtri-stampa"></p>
+          <table>
+            <caption class="sr-only">Seleziona un telefono per consultare lo storico.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Telefono</th>
+                <th scope="col">Modello</th>
+                <th scope="col" class="group">Gruppo</th>
+                <th scope="col">Esito</th>
+              </tr>
+            </thead>
+            <tbody id="righe"></tbody>
+          </table>
+          <p id="vuoto" hidden>Nessun telefono corrisponde ai filtri. Prova a cambiare modello o esito.</p>
+        </section>
+        <section id="scheda" class="panel" tabindex="-1" aria-labelledby="telefono">
+          <div class="panel-header">
+            <h2 id="telefono"></h2>
+            <span id="stato"></span>
+          </div>
+          <p id="identita"></p>
+          <dl class="target">
+            <dt>Profilo atteso</dt>
+            <dd id="atteso"></dd>
+          </dl>
+          <h3>Storico delle verifiche</h3>
+          <ol id="storico"></ol>
+          <p id="lettura"></p>
+          <button type="button" id="torna">Torna al telefono selezionato</button>
+        </section>
+      </div>
+      <p class="sr-only" id="annuncio" role="status"></p>
+      <footer>
+        <p>Registro dimostrativo con dati di fantasia. Tutte le elaborazioni avvengono nel browser.</p>
+        <p>Il file JSON contiene i filtri attivi e i conteggi della selezione.</p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

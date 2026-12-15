@@ -1,0 +1,14 @@
+{
+  "name": "voip-project-work",
+  "version": "1.0.0",
+  "description": "Registro didattico dei collaudi VoIP su dati sintetici",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/registro.test.js",
+    "report": "node report.js"
+  }
+}
