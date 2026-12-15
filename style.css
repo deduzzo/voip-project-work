@@ -48,6 +48,14 @@ header .wrap, .heading, .totals, .panel-header, .target, footer {
 header .wrap { min-height: 64px; }
 .brand { display: flex; align-items: center; gap: .75rem; font-size: .94rem; font-weight: 600; }
 .brand svg { color: #53d7bd; }
+.strumenti { display: flex; align-items: center; gap: 16px; }
+.strumenti a { color: #b7faeb; font-size: .88rem; font-weight: 600; display: flex; min-height: 44px; align-items: center; text-underline-offset: 4px; }
+.strumenti a:focus-visible { outline-color: #b7faeb; }
+@media (max-width: 700px) {
+  header .wrap { flex-wrap: wrap; padding-block: 10px; }
+  .strumenti { justify-content: space-between; width: 100%; }
+}
+@media print { .strumenti a { display: none; } }
 .brand span { color: #98afbd; }
 header strong {
   border: 1px solid #547783;

@@ -1,10 +1,18 @@
-# Come verificare i risultati del registro
+# Come verificare la console e il registro
+
+Con Node.js 22 o successivo esegui `npm test` nella cartella estratta. La suite comprende i 15 test del registro descritti sotto e [10 test della console](../test/console.test.js). Questi ultimi verificano la corrispondenza fra i telefoni, le risposte della shell e il conteggio dei pacchetti nei tre scenari audio. Nessun test richiede un telefono.
+
+## Verifica della console nel browser
+
+Segui la [dimostrazione con T-02](console.md). Apri il diario con il pulsante di download e confronta gli eventi in ordine cronologico con quelli sullo schermo, dove il più recente compare in alto. Cambia telefono, apri la scheda nel registro e controlla che il codice coincida. Ricaricando la console inizi una nuova sessione.
+
+## Verifica del registro
 
 Il registro contiene dodici collaudi e otto verifiche al rinnovo. Poiché ogni riga corrisponde a un apparecchio, nella tabella devono comparire **12 telefoni**, anche se le osservazioni sono 20.
 
 Puoi ripetere il confronto nel browser oppure eseguire i test da terminale. Le due verifiche coprono aspetti diversi dell’applicazione.
 
-## Verifica nel browser
+### Filtri ed esportazione nel browser
 
 Apri `index.html` dalla cartella estratta. Lascia selezionati «Tutti i modelli» e «Tutti gli esiti».
 

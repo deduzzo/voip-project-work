@@ -1,14 +1,14 @@
 {
   "name": "voip-project-work",
-  "version": "1.0.0",
-  "description": "Confronto tra collaudo e primo rinnovo del profilo di dodici telefoni VoIP simulati.",
+  "version": "1.1.0",
+  "description": "Console VoIP simulata e registro dei collaudi di dodici telefoni fittizi.",
   "private": true,
   "type": "commonjs",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/registro.test.js",
+    "test": "node --test test/registro.test.js test/console.test.js",
     "report": "node report.js"
   }
 }

@@ -103,10 +103,12 @@
     for (const nome of modelli) modello.add(new Option(nome, nome));
     for (const [codice, nome] of Object.entries(stati)) esito.add(new Option(nome, codice));
 
-    let selezionato;
+    const richiesto = new URLSearchParams(location.search).get('telefono');
+    let selezionato = telefoni.find(t => t.id === richiesto)?.id;
     let report;
     function scegli(telefono, pulsante) {
       selezionato = telefono.id;
+      perId('console').href = 'console/index.html?telefono=' + telefono.id;
       const prima = corpo.querySelector('[aria-current]');
       if (prima) {
         prima.removeAttribute('aria-current');
@@ -171,6 +173,10 @@
     aggiorna();
     perId('esporta').disabled = false;
     perId('app').hidden = false;
+    if (richiesto === selezionato && window.matchMedia('(max-width: 860px)').matches) {
+      scheda.focus({ preventScroll: true });
+      scheda.scrollIntoView({ block: 'start' });
+    }
   }
 
   try {

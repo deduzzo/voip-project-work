@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it" data-type="software" data-radius="sharp" data-buttons="solid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#0b121a">
+  <title>Console VoIP · Laboratorio di telefonia IP</title>
+  <meta name="description" content="Ripercorri una sessione su dodici telefoni simulati, dal censimento al controllo del profilo dopo il collaudo.">
+  <meta property="og:title" content="Console VoIP · Project work">
+  <meta property="og:description" content="Segui una chiamata, confronta le tracce audio e controlla il profilo nel registro dei collaudi.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://deduzzo.github.io/voip-project-work/docs/console.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://deduzzo.github.io/voip-project-work/console/">
+  <link rel="icon" href="wave.svg">
+  <link rel="stylesheet" href="console.css">
+  <script defer src="../esempio.js"></script>
+  <script defer src="../core.js"></script>
+  <script defer src="demo.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="display.js"></script>
+  <script defer src="info.js"></script>
+  <script defer src="console.js"></script>
+</head>
+<body>
+  <a class="skip" href="#top">Vai alla console</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="wave.svg" width="36" height="36" alt=""><h1>Console VoIP</h1></div>
+      <span class="badge">Simulazione</span>
+      <nav aria-label="Project work">
+        <button data-info="guida" class="flat"><svg class="i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v15q5-2 10 0 5-2 10 0V5q-6-2-10 1v14"/></svg> Guida alle prove</button>
+        <a class="button" id="registro" href="../index.html" target="_blank" rel="noopener"><svg class="i-register" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 0v18m3-12h5m-5 4h3"/></svg> Registro dei collaudi <svg class="i-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+        <button class="info icon" data-info="registro" title="Registro dei collaudi" aria-label="Informazioni · Registro dei collaudi"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button>
+      </nav>
+    </div>
+  </header>
+  <noscript>Attiva JavaScript per provare la simulazione.</noscript>
+  <main id="top" class="wrap" tabindex="-1">
+    <div class="workspace" data-enter>
+      <section class="pane inventory" aria-labelledby="tit-inv">
+        <div class="head"><h2 id="tit-inv"><svg class="i-stack" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg> Inventario</h2><button class="info icon" data-info="inventario" title="Inventario e scansione" aria-label="Informazioni · Inventario e scansione"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span id="contati" class="right mono"></span></div>
+        <div class="scan">
+          <button id="scansiona" class="primary"><svg class="i-scan" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M2 12h20"/></svg> <span>Avvia scansione</span></button>
+          <div class="track" aria-hidden="true"><div id="avanzamento"></div></div>
+          <p role="status" id="stato-scan">12 telefoni di esempio</p>
+        </div>
+        <label class="picker">Telefono <select id="scelta"></select></label>
+        <div id="telefoni" role="group" aria-label="Seleziona un telefono"></div>
+      </section>
+      <div class="middle">
+        <section class="pane display" id="video" aria-labelledby="tit-video">
+          <div class="head"><h2 id="tit-video"><svg class="i-screen" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V5q0-1 1-1ZM12 17v4m-5 0h10"/></svg> Video del telefono</h2><button class="info icon" data-info="video" title="Video e chiamata" aria-label="Informazioni · Video e chiamata"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right state" id="stato" role="status"></span></div>
+          <div class="facts">
+            <div>Telefono<strong id="nome"></strong></div>
+            <div>Interno<strong id="interno"></strong></div>
+            <div>Indirizzo IP<strong id="ip"></strong></div>
+            <div>Firmware<strong id="fw"></strong></div>
+          </div>
+          <div class="picture">
+            <canvas id="schermo" width="1280" height="720" role="img" aria-label="Telefono di fantasia con display e indicatori luminosi"></canvas>
+          </div>
+          <div class="controls">
+            <button id="chiama" class="positive"><svg class="i-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h3l2 5-2.5 2q2 4.5 6.5 6.5l2-2.5 5 2v3c0 1.3-1 2.2-2.4 2C10 20 4 14 3 5.4 2.8 4 3.7 3 5 3Z"/></svg> <span>Simula chiamata</span></button>
+            <button id="chiudi" class="negative" hidden><svg class="i-hang" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16v-3Q12 4 22 13v3l-5 1-1-4a14 14 0 0 0-8 0l-1 4Z"/></svg> <span>Rifiuta</span></button>
+            <button id="muto" class="icon" aria-label="Silenzia suoneria" title="Silenzia suoneria" aria-pressed="false"><svg class="i-volume" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q3 4 0 8m3-11q5 7 0 14"/></svg> <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/></svg></button>
+            <button id="espandi" class="icon" aria-label="Ingrandisci video" title="Ingrandisci video" aria-pressed="false"><svg class="i-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg> <svg class="i-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg></button>
+          </div>
+        </section>
+        <section class="pane audio" aria-labelledby="tit-audio">
+          <div class="head"><h2 id="tit-audio"><svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v11m4-14v18m4-14v9m4-11v14m4-9v4"/></svg> Prova audio</h2><button class="info icon" data-info="audio" title="Campioni e pacchetti audio" aria-label="Informazioni · Campioni e pacchetti audio"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right mono">PCM · 8 kHz</span></div>
+          <div class="trackbox">
+            <canvas id="onda" width="1080" height="144" role="img" aria-label="Forma d’onda degli otto secondi di prova"></canvas>
+            <div class="readings">
+              <span>Ricevuti <b id="ricevuti">0</b></span><span>Persi <b id="persi">0</b></span>
+              <span>Picco <b id="picco">−∞ dBFS</b></span><span id="tempo">0,0 / 8 s</span>
+            </div>
+          </div>
+          <div class="options">
+            <label for="scenario">Scenario</label>
+            <select id="scenario">
+              <option value="clean">Melodia completa</option>
+              <option value="gaps">Perdita del 10%</option>
+              <option value="silent">Silenzio digitale</option>
+            </select>
+            <button id="riproduci"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg> <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5Z"/></svg> <span>Riproduci</span></button>
+          </div>
+          <p id="lettura" role="status"></p>
+        </section>
+      </div>
+      <div class="side">
+        <section class="pane terminal" aria-labelledby="tit-term">
+          <div class="head"><h2 id="tit-term"><svg class="i-terminal" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7-7 7m9-1h8"/></svg> Shell Unix</h2><button class="info icon" data-info="shell" title="Shell simulata" aria-label="Informazioni · Shell simulata"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><span class="right mono">Simulata</span></div>
+          <div class="black">
+            <div id="righe" role="log" tabindex="0" aria-label="Risposte della shell"></div>
+            <div class="entry">
+              <label for="comando" id="prompt"></label>
+              <input id="comando" placeholder="Comando" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="96" aria-label="Comando simulato" enterkeyhint="send">
+              <button id="invia" class="icon" aria-label="Invia comando" title="Invia comando"><svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m5 5-5-5 5-5"/></svg></button>
+            </div>
+          </div>
+          <div class="shortcuts" role="group" aria-label="Prova un comando">
+            <button>whoami</button><button>uname -a</button><button>cat profilo</button><button>help</button>
+          </div>
+        </section>
+        <section class="pane log" aria-labelledby="tit-eventi">
+          <div class="head"><h2 id="tit-eventi"><svg class="i-time" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg> Diario di sessione</h2><button class="info icon" data-info="diario" title="Diario ed esportazione" aria-label="Informazioni · Diario ed esportazione"><svg class="i-info" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.4"/></svg></button><button class="right icon" id="salva" title="Scarica diario JSON" aria-label="Scarica diario JSON"><svg class="i-save" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v5h16v-5"/></svg></button></div>
+          <ol id="eventi" tabindex="0" aria-label="Attività più recenti"></ol>
+          <div class="handoff">
+            <p id="esito"></p>
+            <a id="scheda" href="../index.html" target="_blank" rel="noopener"></a>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer><span>Project work · Telefonia IP</span><span>Solo dati sintetici. Nessun dispositivo collegato.</span><a href="https://github.com/deduzzo/voip-project-work" target="_blank" rel="noopener">Sorgenti su GitHub <svg class="i-ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+  </main>
+  <dialog id="dettaglio" aria-labelledby="tit-info">
+    <div class="head"><h2 id="tit-info"></h2><button class="right icon" id="chiudi-info" aria-label="Chiudi informazioni" autofocus><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="note"></div>
+  </dialog>
+  <dialog id="grande" aria-label="Video ingrandito del telefono"></dialog>
+</body>
+</html>
