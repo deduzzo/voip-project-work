@@ -1,35 +1,52 @@
 # Console VoIP
 
-**[Apri la simulazione](https://deduzzo.github.io/voip-project-work/console/)** · [Segui una prova di tre minuti](docs/console.md) · [Consulta le verifiche](docs/verifica.md)
+Simulatore di telefonia IP in HTML, CSS e JavaScript. Inventario, chiamate, display, audio e terminale funzionano nel browser con dati di esempio. La pagina non contatta telefoni o centrali SIP e non richiede accesso a microfono o fotocamera.
 
-Il telefono sulla mia scrivania riceveva le chiamate destinate a me, ma sul display compariva ancora il nome di chi mi aveva preceduto. Cercando di capire chi potesse cambiarlo, ho cominciato a studiare come un telefono IP dialoga con la centrale e con i sistemi che lo gestiscono.
+[Apri la console](https://deduzzo.github.io/voip-project-work/console/) · [Guida ai comandi](docs/console.md) · [Verifiche nel browser](docs/verifica.md)
 
-La console che ho sviluppato per il project work mi permetteva di passare dall’elenco dei telefoni alla scheda di un singolo apparecchio. In questa versione pubblica ho ripreso la struttura della pagina, i comandi e l’aspetto del pannello originale. Al posto dei dati della sede ci sono le cinque schede di esempio che ho usato per illustrare l’inventario nella tesi.
+## Avvio locale
 
-![Mappatura dei cinque telefoni, DEMO 03 selezionato e prova audio con il 10% di perdita.](docs/console.png)
+1. [Scarica il progetto in formato ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip) ed estrai la cartella.
+2. Apri `console/index.html` in un browser con supporto per Canvas e Web Audio.
 
-## Che cosa vedeva chi era davanti al telefono?
+Tutte le risorse della simulazione sono incluse nel progetto. Per l’avvio offline non servono un server HTTP, Node.js o una fase di compilazione.
 
-Nella [console](https://deduzzo.github.io/voip-project-work/console/) lascia selezionato **DEMO 03**, abbassa il volume e premi **🎬 Show**. Partirà la stessa traccia di *Für Elise* che ho usato nella dimostrazione. Guarda il display del 6867i e confrontalo con l’anteprima verticale. Sul telefono comparivano due teschi affiancati. La fotografia nel capitolo 4 della tesi mostra proprio questa differenza.
+![Inventario, log degli eventi e contatori della prova audio con perdita del 10%.](docs/console.png)
 
-![Il telefono virtuale mostra la grafica sdoppiata. L’anteprima verticale mostra un solo teschio.](docs/show.png)
+## Funzioni e dati
 
-Per ricostruire le due viste ho usato lo stesso file grafico del progetto. Anche dopo la fine del brano la scritta rimane visibile. Premi **Riavvia telefono** per tornare alla schermata iniziale. Il disegno dell’apparecchio e il lampeggio delle spie sono ricostruzioni nel browser.
+| Modulo | Comportamento |
+| --- | --- |
+| Inventario | La scansione simulata mostra cinque schede predefinite con IP, modello, nome sul display, interno e firmware. La selezione iniziale è DEMO 03, modello 6867i, interno 9003. |
+| Display e tastiera | Canvas visualizza le cifre digitate, lo squillo, la risposta, la durata della conversazione e la chiusura. |
+| Audio | Web Audio genera tre segnali di prova. Il comando **Salva WAV** esporta il segmento registrato in PCM mono a 16 bit e 8 kHz. |
+| Terminale | La shell interpreta un elenco chiuso di comandi. `cat telefono` mostra la scheda selezionata e `cat audio` restituisce i contatori della prova corrente. |
+| Esportazione | L’inventario è disponibile in JSON, Markdown e PDF tramite stampa. Il diario esporta in JSON gli ultimi 200 eventi della sessione. |
 
-## Una prova di ascolto
+## Scenari audio
 
-Scegli **Melodia completa** e premi **Avvia ascolto**. Ripeti la prova con **Silenzio digitale**. In otto secondi il contatore raggiunge 400 pacchetti in entrambi i casi. Che cosa puoi dire di una conversazione se conosci soltanto quel numero?
+Ogni traccia dura 8 secondi. Il simulatore divide il segnale in 400 blocchi da 20 ms, ciascuno di 160 campioni. Ogni blocco rappresenta un pacchetto RTP simulato.
 
-Nella [guida](docs/console.md) spiego come confrontare le tracce, salvarne un estratto e ritrovare i conteggi nel terminale. Le icone **i** collegano ogni funzione al capitolo pertinente della tesi. Le voci storiche contrassegnate da **ⓘ** aprono estratti del testo e non eseguono operazioni.
+| Scenario | Ricevuti | Persi | Segnale |
+| --- | ---: | ---: | --- |
+| Melodia completa | 400 | 0 | Melodia con pause |
+| Perdita del 10% | 360 | 40 | Blocchi mancanti sostituiti da zeri per conservare la durata |
+| Silenzio digitale | 400 | 0 | Tutti i campioni a zero |
 
-## Uso offline e verifiche
+## Display e LED
 
-[Scarica lo ZIP](https://github.com/deduzzo/voip-project-work/archive/refs/heads/main.zip), estrailo e apri `console/index.html`. La pagina contiene tutto il necessario per la prova. Solo i collegamenti alle fonti esterne richiedono Internet. L’inventario è fisso, la shell ha un vocabolario chiuso e le registrazioni provengono dal segnale sintetico. La pagina non richiede microfono o fotocamera e non si collega ad alcun telefono.
+**Show** riproduce due volte un estratto di *Für Elise* di 13,5 secondi. L’animazione dei LED segue la riproduzione. Al termine, l’immagine rimane sul display fino al riavvio del telefono virtuale.
 
-Con Node.js 22 o successivo puoi eseguire `npm test` nella cartella estratta. La [scheda di verifica](docs/verifica.md) riporta i risultati attesi per le prove nel browser.
+Le due viste derivano dallo stesso file grafico di 307.200 byte. Il display usa 320 × 240 pixel a 32 bit e l’anteprima verticale usa 320 × 480 pixel a 16 bit.
 
-## Il project work
+![Display virtuale e anteprima verticale durante la riproduzione audio.](docs/show.png)
 
-Ho realizzato questa simulazione per la tesi *Sicurezza delle Infrastrutture IT e IoT - Vulnerabilità e strategie di difesa nel campo della telefonia VoIP*, preparata nell’ambito del Master di II livello in *Cybersecurity and Critical Infrastructure Protection* dell’Università di Genova.
+## Test automatici
 
-La sezione 5.4 racconta lo sviluppo della console utilizzata nella sede. Nell’allegato B descrivo il passaggio dalle osservazioni raccolte durante il progetto alla dimostrazione pubblica. I [sorgenti qui disponibili](console/) riguardano la simulazione. La console operativa, le configurazioni e le registrazioni originali restano riservate.
+I test richiedono Node.js 22 o successivo. Avviali dalla radice del progetto.
+
+```sh
+npm test
+```
+
+La [suite di test](test/) usa `node:test` senza dipendenze esterne e verifica l’inventario, le risposte del terminale, i segnali audio, l’esportazione WAV e le risorse multimediali.

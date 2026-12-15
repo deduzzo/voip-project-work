@@ -40,7 +40,7 @@
         ['Che cosa conta il riepilogo', 'Le cinque schede rappresentano cinque modelli diversi. Hanno tutte la stessa versione illustrativa del firmware. I numeri si riferiscono soltanto agli esempi della pagina.'],
         ['Come conservare la tabella', 'Usa «Report PDF» e scegli il salvataggio in PDF nella finestra di stampa. Scegli Markdown per inserire la tabella in un documento o JSON per rileggere i campi con un programma.']
       ],
-      tesi: '§ 5.4.2 e allegato B.2 · Dall’inventario alla documentazione', fonti: ['json','docs']
+      tesi: '§ 5.4.2 e allegato B.3 · Inventario ed esportazione delle schede', fonti: ['json','docs']
     },
     diario: {
       titolo: 'Rileggere il log eventi',
@@ -65,7 +65,7 @@
         ['Prova con la melodia', 'Premi «Avvia ascolto» e poi «Registra». Lascia passare qualche secondo, premi «Ferma» e scegli «Salva WAV». Riascolta il file per riconoscere il punto da cui è iniziata la registrazione.'],
         ['Che cosa contiene il file', 'Il browser salva i campioni della traccia sintetica in formato PCM mono a 16 bit, 8 kHz. I suoni della stanza restano esclusi.']
       ],
-      tesi: 'Allegato B.4 e B.5 · Ascolto e verifica delle tracce sintetiche', fonti: ['sound','docs']
+      tesi: 'Allegato B, sezioni B.3 e B.4 · Ascolto e verifica delle tracce sintetiche', fonti: ['sound','docs']
     },
     show: {
       titolo: 'Show · Für Elise e il display del 6867i',
@@ -74,7 +74,7 @@
         ['Perché compaiono due teschi?', 'Nell’anteprima verticale si vede un solo teschio. Sul telefono fotografato durante la prova la stessa immagine compariva sdoppiata. Ho mantenuto entrambe le viste per mostrare la differenza.'],
         ['Al termine', 'Finita la musica, la scritta «YOU ARE OWNED» resta sul display virtuale. Premi «Riavvia telefono» per tornare alla schermata iniziale. Se chiudi solo la finestra, puoi riaprirla con «Display live».']
       ],
-      tesi: '§ 4.1 e allegato B.4 · Il display del telefono e la simulazione pubblica', fonti: ['canvas','sound','docs']
+      tesi: '§ 4.1 e allegato B.3 · Il display del telefono e la simulazione pubblica', fonti: ['canvas','sound','docs']
     },
     led: {
       titolo: 'Le spie del telefono',
@@ -138,9 +138,9 @@
       titolo: 'Dump filesystem · Il controllo sui file ricostruiti',
       voci: [
         ['Dalla tesi', '«Al termine del controllo potevo precisare su che cosa si fondasse la mia fiducia nella copia. Avevo preso come riferimento gli elenchi distribuiti insieme alle immagini.»'],
-        ['Il confronto', 'Nella sezione B.3 ho riportato il numero di percorsi e quello delle impronte distinte. Due file uguali possono comparire in posizioni diverse. Per questo i due conteggi possono differire.']
+        ['Il confronto', 'Nella sezione B.2 ho riportato il numero di percorsi e quello delle impronte distinte. Due file uguali possono comparire in posizioni diverse. Per questo i due conteggi possono differire.']
       ],
-      tesi: '§ 4.2 e allegato B.3 · Il confronto fra gli elenchi dei file', fonti: ['docs']
+      tesi: '§ 4.2 e allegato B.2 · Il confronto fra gli elenchi dei file', fonti: ['docs']
     }
   };
 
